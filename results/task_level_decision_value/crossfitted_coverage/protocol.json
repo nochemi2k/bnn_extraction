@@ -1,0 +1,15 @@
+{
+  "status": "complete",
+  "source": "saved group scores from five outer folds; no retraining",
+  "calibration": "leave-one-outer-fold-out; no test-fold outcomes enter cutoff selection",
+  "deterministic_rule": "highest safest-first rank fraction on a 0.01-grid whose fold-equal calibration error meets tolerance",
+  "random_rule": "highest fraction on a 0.01-grid whose mean error over four calibration folds and 200 permutations meets tolerance",
+  "test_random_replicates": 500,
+  "endpoints": {
+    "absolute_rmse": "mean of per-task RMSE; tolerances 0.5, 1.0, 1.5 log-target units",
+    "multiplicative_error_median": "mean of per-task median symmetric error factors 10^abs(y_pred-y_true); tolerance 2.0"
+  },
+  "deprecated_endpoints": "asymmetric relative_factor_median is no longer evaluated in the cross-fitted analysis",
+  "reported_test_quantities": "coverage, realized error, fold variation, and fraction of folds meeting calibration tolerance",
+  "canonical_results_modified": false
+}

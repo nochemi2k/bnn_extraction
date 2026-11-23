@@ -1,0 +1,10 @@
+{
+  "status": "complete",
+  "bootstrap_replicates": 2000,
+  "primary": "ligand clusters within outer folds; fixed selected sets; free and matched populations at 50% retention",
+  "lanthanide": "ligand clusters within outer folds; fixed selected sets; own eligible-pair populations at 50% retention",
+  "group_wise": "prediction groups resampled with replacement within folds; rankings and retained halves recomputed; random half redrawn",
+  "interval": "percentile 95% interval; negative first-minus-comparator differences favor the first method",
+  "model_training_performed": false,
+  "canonical_results_modified": false
+}

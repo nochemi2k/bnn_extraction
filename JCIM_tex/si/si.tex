@@ -1,0 +1,1595 @@
+\documentclass[letterpaper,10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\geometry{margin=0.85in}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,array,longtable}
+\graphicspath{{figures/}{si/figures/}}
+\usepackage{enumitem}
+\usepackage{authblk}
+\usepackage[hidelinks]{hyperref}
+\usepackage[font=small,labelfont=bf]{caption}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thesubsection}{S\arabic{section}.\arabic{subsection}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\title{Supporting Information\\[0.5em]\large Reliability-Driven Applicability Domains for Context-Dependent Chemical Prediction}
+\author[1,2]{Ivan Zlobin}
+\author[1,2,3]{Ivan Bespalov}
+\author[1,3]{Mark Schneider}
+\author[1,2]{Maksim Shandybo}
+\author[1]{Nikolai Rekut}
+\author[1,4]{Alexander Pavlov}
+\affil[1]{Kurnakov Institute of General and Inorganic Chemistry, Russian Academy of Sciences, Leninskii Prosp. 31, 119991 Moscow, Russian Federation}
+\affil[2]{A.N. Frumkin Institute of Physical Chemistry and Electrochemistry, Russian Academy of Sciences, Leninskii pr., 31, Building 4, 119071 Moscow, Russian Federation}
+\affil[3]{Lomonosov Moscow State University, Leninskie Gory, 1(3), 119991 Moscow, Russian Federation}
+\affil[4]{HSE University, Myasnitskaya Ulitsa, 20, 101000 Moscow, Russian Federation}
+\date{Corresponding author: \href{mailto:pavlov@igic.ras.ru}{pavlov@igic.ras.ru}}
+
+\begin{document}
+\maketitle
+
+\section*{Guide to the Supporting Information}
+
+Sections S1--S8 document the primary selectivity dataset, fixed model, applicability criteria, retention controls, and chemical interpretation. Section S10 provides the external-dataset curation, training, and row-wise transfer analyses. Sections S11.1--S11.5 provide the group-wise decision analyses, including fixed-retention errors, molecular-entity bootstrap contrasts, cross-fitted coverage, and original-scale compliance. Sections S9 and S11.6 are auxiliary candidate-acquisition analyses; they address shortlist construction rather than applicability-domain validation and are not required to follow the main applicability argument.
+
+\section{Methods: definitions, protocols, and formulas}
+
+\subsection{Notation}
+
+A held-out fold \(f\) contains rows \(i\), each assigned to a metal pair \(p\). We write \(y_i\) for the observed target, \(\hat y_i\) for its prediction, and \(\sigma_i\) for the predictive standard deviation. The number of held-out rows for pair \(p\) is \(n_p\), and \(P_f\) is the set of eligible pairs. Unless stated otherwise, statistics are calculated within each fold and then summarized by the mean and standard deviation over five folds (\(\mathrm{ddof}=1\)).
+
+\subsection{Accuracy: pair-averaged RMSE}
+
+For metal pair \(p\),
+
+\[
+\mathrm{RMSE}_p=\sqrt{\frac{1}{n_p}\sum_{i\in p}(y_i-\hat y_i)^2},
+\qquad
+\mathrm{RMSE}_{\mathrm{pair}}=\frac{1}{|P_f|}\sum_{p\in P_f}\mathrm{RMSE}_p.
+\]
+
+The primary pair-averaged analysis requires \(n_p\geq3\). Support counts rows rather than distinct ligands because one ligand can contribute measurements under several temperatures, ionic strengths, or electrolyte conditions. Row-wise RMSE and \(R^2\) use all held-out rows. Pair-averaged \(R^2\) is the unweighted mean of within-pair \(R^2\) values; it is reported only as a diagnostic because within-pair \(R^2\) is unbounded below.
+
+The same principle applies to other grouping variables \(g\):
+
+\[
+\mathrm{RMSE}_g=\sqrt{\frac{1}{n_g}\sum_{i\in g}(y_i-\hat y_i)^2},
+\qquad
+\mathrm{RMSE}_{\mathrm{group}}=\frac{1}{|G_f|}\sum_{g\in G_f}\mathrm{RMSE}_g.
+\]
+
+BigSolDB uses row-wise RMSE as its primary external metric, with solute- and solvent-balanced sensitivity analyses. The Liu extraction dataset uses pair-averaged RMSE, with condition-cell- and ligand-balanced sensitivity analyses. Group-wise retention instead averages equally over retained prediction groups, as specified in S11.
+
+\subsection{Calibration: PICP90 and ACE}
+
+For nominal level \(q\), the two-sided Gaussian prediction interval is \(\hat y_i\pm z_{(1+q)/2}\sigma_i\). Empirical coverage and average coverage error are
+
+\[
+\widehat C(q)=\frac{1}{n}\sum_i\mathbf 1\!\left[|y_i-\hat y_i|\leq z_{(1+q)/2}\sigma_i\right],
+\qquad \mathrm{PICP90}=\widehat C(0.90),
+\]
+
+\[
+\mathrm{ACE}=\frac{1}{9}\sum_{q\in\{0.1,\ldots,0.9\}}|\widehat C(q)-q|.
+\]
+
+Row-wise calibration sums over all held-out rows and is used for model eligibility. Pair-averaged calibration computes coverage within each eligible metal pair and then averages equally over pairs; it is used for the model comparisons in S4.5. External PICP90 and interval-width statistics are row-wise within each full outer-test fold.
+
+\subsection{Normalized error}
+
+Within a (metal pair, fold) cell,
+
+\[
+\mathrm{NE}_p=\frac{\mathrm{RMSE}_p}{\mathrm{SD}_p(y)},
+\qquad
+\mathrm{SD}_p(y)=\sqrt{\frac{1}{n_p-1}\sum_{i\in p}(y_i-\bar y_p)^2}.
+\]
+
+Normalized errors are averaged over eligible cells and then over folds. A value of one corresponds to predicting the pair mean. The reference is computed from the observed held-out targets within each cell and is used for retrospective aggregation analysis, not as a deployable training-derived pair mean. Because the divisor is fixed within a cell, normalization changes neither score-induced rankings nor retained subsets; it changes only the weight assigned to each pair in a cross-pair average. Cell eligibility requires at least 20 held-out ligands, nonzero target variance, and at least five distinct score values.
+
+\subsection{Empirical measurement floor}
+
+For condition group \(i\) containing \(n_i\geq2\) reported values \(x_{ij}\), pooled repeatability variance and a distribution-free estimate of the absolute deviation of one report from its condition consensus are
+
+\[
+\hat\sigma^2=\frac{\sum_i\sum_j(x_{ij}-\bar x_i)^2}{\sum_i(n_i-1)},
+\qquad
+\widehat{\mathbb E}|\varepsilon|=\operatorname{mean}_{ij}\left|(x_{ij}-\bar x_i)\sqrt{\frac{n_i}{n_i-1}}\right|.
+\]
+
+The corresponding ceiling on \(R^2\) is \(1-\hat\sigma^2/\mathrm{Var}(y)\). For pairwise selectivity, the RMSE floor is \(\hat\sigma\sqrt{2\mathbb E[1/n]}\), where the expectation uses the empirical distribution of condition-cell sizes. These are empirical reference scales, not strict theoretical bounds.
+
+\subsection{Retention protocols}
+
+For row-wise retention, held-out rows are sorted by increasing risk score, with record identifier used to break ties. At fraction \(r\), the first \(\lfloor rn\rfloor\) rows are retained. Pair-averaged RMSE is recomputed using pairs with at least three retained rows. The primary grid is
+
+\[
+r\in\{0.10,0.20,0.25,0.30,0.40,0.50,0.60,0.70,0.80,0.90,1.00\}.
+\]
+
+In the free-population protocol, each score is evaluated on the pairs it retains. In the primary matched-population control, every deterministic score is evaluated on \(\bigcap_sP_f^{(s)}(r)\), the intersection of eligible pairs across the deterministic criteria; random retentions are evaluated on that same intersection. Random retention averages 20 permutations within each fold (seed 0). External retention uses \(r\in\{0.25,0.50,0.75,1.00\}\) and the same 20-permutation reference.
+
+For the Liu extraction dataset, a 50\% sensitivity analysis additionally intersects the pairs eligible under every deterministic criterion and all random retentions. External bootstrap intervals are conditional on the fixed selected sets and do not include retraining variability.
+
+\subsection{Rank statistics and bootstrap inference}
+
+Score--error associations are Spearman correlations calculated within the stated unit of analysis and averaged over folds. Partial rank correlation residualizes both ranked variables on the ranked control by ordinary least squares:
+
+\[
+\rho_{ab\cdot c}=\operatorname{corr}\!\left(R_a-\hat R_a(R_c),R_b-\hat R_b(R_c)\right),
+\]
+
+where \(R\) denotes the within-fold rank. Multiple rank regressions use standardized ranks; variance-inflation factors quantify collinearity among predictors.
+
+Primary pooled-retention bootstraps resample ligands with replacement within outer folds, using 2,000 replicates; cell-level contrasts use 1,000 replicates at their stated cluster unit. Alongside intervals, we report the fraction of pairs or cells in which the first score gives lower error. External and group-wise bootstrap designs are specified in S10.8 and S11.3.
+
+\subsection{Acquisition rules and metrics}
+
+A pair task is a (metal pair, fold) unit whose held-out ligands are candidates and for which more than one candidate meets the objective. Let \(\hat y^\star\) be the prediction oriented so that larger is more favorable and \(\tau\) the event threshold. The ranking rules are
+
+\[
+\hat y^\star,
+\qquad \hat y^\star-z\sigma_{\mathrm{total}}\quad(z=1,2,3),
+\qquad \frac{\hat y^\star-\tau}{\sigma_{\mathrm{total}}},
+\qquad \text{random}.
+\]
+
+For the near-zero objective, the oriented prediction is \(-|\hat y|\), the lower-bound penalties are \(-(|\hat y|+z\sigma_{\mathrm{total}})\), and the standardized margin is \((\tau-|\hat y|)/\sigma_{\mathrm{total}}\). For top-\(k\) shortlist \(S_k\), event set \(E\), and candidate pool \(\mathcal P\),
+
+\[
+\mathrm{precision@}k=\frac{|S_k\cap E|}{k},
+\qquad \mathrm{any\ hit@}k=\mathbf 1[S_k\cap E\neq\varnothing],
+\]
+
+\[
+\mathrm{regret@}k=\max_{i\in\mathcal P}y_i^\star-\max_{i\in S_k}y_i^\star.
+\]
+
+Metrics are averaged with equal weight over pair tasks and then over folds. A task contributes at \(k\) only if it contains at least \(k\) held-out candidates. Rankings are generated before held-out labels are read; regret is evaluated retrospectively against the observed pool optimum.
+
+\subsection{Predictive uncertainty}
+
+For ensemble member \(m\) and \(T=30\) Monte Carlo dropout passes, let \(\mu_{m,t}(x)\) be the predicted mean and \(s_{m,t}(x)\) the clamped log observation variance. Define \(\mu_m=T^{-1}\sum_t\mu_{m,t}\), \(v_m=T^{-1}\sum_t\exp(s_{m,t})\), and \(\bar\mu=M^{-1}\sum_m\mu_m\) for \(M=5\) members. Then
+
+\[
+\sigma_{\mathrm{aleatoric}}^2=\frac1M\sum_mv_m,
+\]
+
+\[
+\sigma_{\mathrm{epi,within}}^2=\frac1{MT}\sum_m\sum_t(\mu_{m,t}-\mu_m)^2,
+\qquad
+\sigma_{\mathrm{epi,between}}^2=\frac1M\sum_m(\mu_m-\bar\mu)^2,
+\]
+
+\[
+\sigma_{\mathrm{total}}^2=\sigma_{\mathrm{aleatoric}}^2+\sigma_{\mathrm{epi,within}}^2+\sigma_{\mathrm{epi,between}}^2.
+\]
+
+The reported uncertainty is \(\sigma_{\mathrm{total}}\). The learned aleatoric term is an input-dependent model output, not an independent estimate of laboratory measurement variance.
+
+\subsection{Candidate applicability criteria}
+
+Twenty-three applicability criteria plus one predicted-magnitude comparator are screened on the primary dataset. Distances are computed against the corresponding training fold. Fingerprint and learned-embedding distances use ligand representations; descriptor distances use the joint ligand--metal--condition feature space. Larger values always indicate greater putative risk.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.440\linewidth}>{\raggedright\arraybackslash}p{0.440\linewidth}@{}}
+\caption{Candidate applicability criteria.}\label{tab:S1}\\
+\toprule
+Score & Definition \\
+\midrule
+\endfirsthead
+\multicolumn{2}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Score & Definition \\
+\midrule
+\endhead
+\(\sigma_{\mathrm{total}}\), \(\sigma_{\mathrm{aleatoric}}\), \(\sigma_{\mathrm{epi,within}}\), \(\sigma_{\mathrm{epi,between}}\) & Predictive uncertainty and its components \\
+Fingerprint nearest-neighbor, median, and \(k\)-nearest-neighbor mean (\(k=5,10\)) & Tanimoto distance on Morgan fingerprints to training ligands \\
+Descriptor Euclidean nearest-neighbor and median & Euclidean distances in the standardized 214-dimensional joint feature space \\
+Descriptor Mahalanobis centroid, nearest-neighbor, median, and \(k\)-nearest-neighbor mean & Mahalanobis distances under the training covariance in the same feature space \\
+Learned-embedding Euclidean, standardized Euclidean, cosine, and Mahalanobis & Distances in the penultimate representation of a separately trained directed message-passing network \\
+Training-frequency count & Number of distinct training ligands for the row's metal pair \\
+\(-\lvert\hat y\rvert\) & Predicted-magnitude comparator oriented as risk \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+The joint descriptor space comprises 187 RDKit ligand descriptors, properties of both metals, temperature, ionic strength, solvent molecular weight, and solvent density. External case studies use predictive uncertainty, fingerprint nearest-neighbor distance, joint-descriptor Mahalanobis distance, and random retention.
+
+\section{Data and target construction}
+
+\subsection{Source compilation and curation}
+
+Aqueous metal--ligand stability constants were curated from the Critical Materials Institute compilation. Ligands are represented by SMILES and metals by element--oxidation-state species. Records were grouped by ligand, metal element, oxidation state, temperature, ionic strength, and background electrolyte; replicate \(\log K\) values within a group were replaced by their median. Electrolyte identity was decoded and retained as a categorical variable.
+
+\subsection{Condition matching and pairwise target}
+
+Selectivity targets were formed only between measurements sharing ligand, temperature, ionic strength, and background electrolyte:
+
+\[
+\Delta\log K=\log K(X,L)-\log K(Y,L).
+\]
+
+Pairs are species-level, meaning element plus oxidation state. The reduction yields 88,525 rows over 2,503 species-level pairs and 2,187 ligands, derived from 177,050 individual \(\log K\) measurements. The species-level pairs correspond to 1,848 unordered element pairs.
+
+\subsection{Coverage of chemical and condition axes}
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.225\linewidth}>{\raggedright\arraybackslash}p{0.327\linewidth}>{\raggedright\arraybackslash}p{0.327\linewidth}@{}}
+\caption{Concentration of the dataset along each design or condition axis.}\label{tab:S2}\\
+\toprule
+Axis & Type & Concentration \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Axis & Type & Concentration \\
+\midrule
+\endhead
+Ligand & Open set of structures & 2,187 distinct ligands; the ten most frequent account for 14.19\% of records \\
+Background electrolyte & Six categorical media & Five most frequent account for 97.17\% \\
+Temperature & Continuous, concentrated at conventional values & 25 \(^\circ\)C accounts for 74.07\% \\
+Ionic strength & Continuous & Five most frequent values account for 92.71\% \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+Temperature and ionic strength remain continuous predictors. The tabulated frequencies describe the literature record rather than categorical levels. Ligand-disjoint validation matches the intended setting in which the ligand is new while metals and process conditions are specified by the separation problem.
+
+\subsection{Reporting censorship}
+
+Published stability constants predominantly describe systems that form measurable complexes. Among 177,050 individual measurements, 1.71\% have \(\log K\leq0\), 5.52\% have \(\log K\leq1\), and 13.56\% have \(\log K\leq2\); the median is 5.50 and the minimum is $-$2.65.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.359\linewidth}>{\raggedright\arraybackslash}p{0.521\linewidth}@{}}
+\caption{Measurements with \(\log K\leq1\), by metal block.}\label{tab:S3}\\
+\toprule
+Metal block & Measurements (\%) \\
+\midrule
+\endfirsthead
+\multicolumn{2}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Metal block & Measurements (\%) \\
+\midrule
+\endhead
+4f & 2.41 \\
+4d--5d & 4.13 \\
+p-block & 4.72 \\
+3d & 6.30 \\
+s-block & 11.68 \\
+5f & 24.45 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+The published external validation set contains 76 lanthanide records, none with \(\log K\leq1\). Thus, neither the training target nor that external set directly represents complete absence of complex formation.
+
+\subsection{Target distribution}
+
+The selectivity target is sharply peaked near zero and heavy-tailed: 49.21\% of rows satisfy \(|\Delta\log K|<1\), and median \(|\Delta\log K|\) is 1.02. The 100 most frequent ligands account for 51.87\% of records. These distributions motivate separate acquisition objectives for high selectivity and near-zero selectivity.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figS1_dataset_breakdown.pdf}
+\caption{Primary dataset and target distributions. (a) Distribution of \(\Delta\log K\) over 88,525 pairwise rows. (b) Distribution of the 177,050 constituent \(\log K\) measurements, including separate 4f and 5f summaries; shading marks the sparsely represented low-\(\log K\) region. (c) Cumulative record share against ligands ranked by frequency.}
+\label{fig:S1}
+\end{figure}
+
+\subsection{Disagreement among repeated measurements}
+
+Grouping metal-complex records by ligand, metal, oxidation state, temperature, ionic strength, and background electrolyte gives 27,409 groups, of which 3,048 contain multiple records. Among these, 1,234 have a within-group \(\log K\) range greater than 0.20 and 368 have a range greater than one unit. The median range is 0.11 and the 90th percentile is 1.16.
+
+Large disagreements can arise from experimental differences or from upstream transcription and assignment errors. Records were retained as received, and replicates were median-aggregated during target construction. These statistics quantify internal inconsistency but do not identify an independent laboratory-noise variance under the ligand-disjoint design.
+
+\subsection{Empirical error-floor estimates}
+
+The estimators in S1.5 were applied to all repeated groups and to a trimmed subset whose within-group range does not exceed one \(\log K\) unit. The trimmed analysis summarizes better-behaved repeats, while the inclusive analysis reflects the full compilation.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.320\linewidth}>{\raggedright\arraybackslash}p{0.240\linewidth}>{\raggedright\arraybackslash}p{0.320\linewidth}@{}}
+\caption{Repeatability and empirical error floors.}\label{tab:S4}\\
+\toprule
+Quantity & Inclusive (3,048 groups) & Trimmed, range \(\leq1\) (2,680 groups) \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Quantity & Inclusive (3,048 groups) & Trimmed, range \(\leq1\) (2,680 groups) \\
+\midrule
+\endhead
+Repeatability SD of \(\log K\) & 0.496 & 0.190 \\
+MAE floor, \(\log K\) & 0.241 & 0.113 \\
+Ceiling on \(R^2\), published test partition & 0.9897 & 0.9985 \\
+RMSE floor, \(\Delta\log K\) & 0.680 & 0.260 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+The published MAE of 0.599 and ligand-disjoint MAE of 1.484 both exceed these floors. The unfiltered pair-averaged RMSE of 2.078 is likewise well above the pairwise floors, whereas uncertainty-based 50\% retention reaches 0.730. Repeated systems are not a random sample, and apparent repeats can include duplicate literature entries; the estimates are therefore used only as reference scales.
+
+\section{Validation protocol}
+
+\subsection{Ligand-disjoint splitting}
+
+Five outer folds were generated by \texttt{\detokenize{GroupKFold}} on ligand identity. No test ligand occurs in the corresponding training or validation partitions for any metal, medium, or condition. This split evaluates new-ligand prediction rather than interpolation among records for familiar ligands. Metal-pair-disjoint and medium-disjoint splits would address different deployment regimes and are not used here.
+
+\subsection{Aggregation conventions}
+
+Statistics are computed fold by fold before cross-fold averaging. Pair-averaged and group-averaged quantities give each eligible pair or group equal weight. A score constant within a cell has undefined rank correlation and is excluded rather than assigned a value of zero; this applies to the training-frequency count in within-pair analyses.
+
+\subsection{Published, external, and ligand-disjoint evaluation}
+
+Scoring the released weights on the published test partition gives MAE 0.592 and \(R^2=0.943\), compared with the published MAE of 0.599 and \(R^2=0.934\). Architecture-matched retraining gives MAE 0.595 and \(R^2=0.942\).
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.521\linewidth}>{\raggedright\arraybackslash}p{0.359\linewidth}@{}}
+\caption{Ligand overlap in the published absolute-\(\log K\) split.}\label{tab:S5}\\
+\toprule
+Quantity & Value \\
+\midrule
+\endfirsthead
+\multicolumn{2}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Quantity & Value \\
+\midrule
+\endhead
+Training / test / external rows & 39,050 / 4,338 / 398 \\
+Training / test / external ligands & 4,245 / 1,670 / 40 \\
+Test ligands also in training & 1,568 of 1,670 (93.9\%) \\
+Test rows containing a training ligand & 4,228 of 4,338 (97.5\%) \\
+External ligands present in training & 0 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.258\linewidth}>{\raggedright\arraybackslash}p{0.170\linewidth}>{\raggedright\arraybackslash}p{0.073\linewidth}>{\raggedright\arraybackslash}p{0.129\linewidth}>{\raggedright\arraybackslash}p{0.250\linewidth}@{}}
+\caption{Absolute-\(\log K\) MAE under three evaluation regimes.}\label{tab:S6}\\
+\toprule
+Regime & Ligand overlap & Published & Released weights & Architecture-matched retraining \\
+\midrule
+\endfirsthead
+\multicolumn{5}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Regime & Ligand overlap & Published & Released weights & Architecture-matched retraining \\
+\midrule
+\endhead
+Published test partition & 93.9\% of test ligands & 0.599 & 0.592 & 0.595 \\
+Published external holdout & None; 40 ligands & 0.834 & 0.834 & 0.881 \\
+Ligand-disjoint cross-validation & None by construction & --- & --- & 1.484 \(\pm\) 0.161 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+The 40 external ligands were selected using Mahalanobis distance after principal-component reduction. The corresponding centroid criterion has only a weak association with held-out absolute error (\(\rho=0.125\pm0.076\); S6.1). Ligand-disjoint cross-validation therefore supplies the primary new-ligand evaluation, while the published external set remains a useful intermediate regime.
+
+\section{Model selection and fixed-model protocol}
+
+\subsection{Candidate grid}
+
+Eleven architectures were trained under a common protocol, spanning descriptor- and graph-based representations and heteroscedastic, deep-ensemble, evidential, and Monte Carlo dropout uncertainty. Direct models predict \(\Delta\log K\). Composed models predict absolute \(\log K\) for each metal and obtain selectivity and its uncertainty by subtraction and propagation.
+
+\subsection{Eligibility and model selection}
+
+A candidate was eligible if it produced native uncertainty for every held-out row, achieved row-wise PICP90 between 0.85 and 0.95, and had row-wise ACE no greater than 0.10. Among eligible candidates, selection used a prespecified three-objective Pareto rule on pair-averaged RMSE, row-wise ACE, and \(|\mathrm{PICP90}-0.90|\). The lowest-error direct uncertainty candidate, a Monte Carlo dropout ensemble, was excluded by the ACE criterion.
+
+\subsection{Selected model}
+
+The selected model is a five-member heteroscedastic MLP ensemble on RDKit descriptors with Monte Carlo dropout at inference (30 passes) and hidden layers [512, 512, 256]. The fixed training configuration, also used for both external case studies, is given in Table S24. Its pair-averaged RMSE is \(2.078\pm0.130\), pair-averaged PICP90 is \(0.861\pm0.034\), and pair-averaged ACE is \(0.153\pm0.009\).
+
+Across all 88,525 held-out rows, row-wise RMSE is 2.096, the residual distribution is centered at 0.00 with a 5--95\% range of $-$2.9 to +2.9, PICP90 is 0.894, and row-wise ACE is 0.049. Row-wise and pair-averaged values answer different weighting questions and should not be compared directly.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figS2_model_predictions.pdf}
+\caption{Held-out predictions of the selected model. (a) Observed versus predicted \(\Delta\log K\) for all five ligand-disjoint folds, with hexagonal binning and logarithmic counts. (b) Distribution of prediction minus observation. (c) Empirical versus nominal interval coverage; shading spans the five folds.}
+\label{fig:S2}
+\end{figure}
+
+Model selection was completed before applicability-criterion analysis. No model, hyperparameter, feature, or preprocessing choice was subsequently changed, and no applicability criterion entered model selection. Selection was not nested: outer-fold summaries informed both fixed-model selection and the subsequent applicability evaluation. The external case studies provide separate evaluations of the fixed ensemble family, while the alternative-model analyses in S8.5 assess robustness within the primary dataset.
+
+\subsection{Uncertainty decomposition and selectivity regime}
+
+The uncertainty decomposition is defined in S1.9. In the high-selectivity regime (\(|\Delta\log K|>1\)), \(\sigma_{\mathrm{total}}\) is \(2.279\pm0.354\) and MAE is \(1.762\pm0.122\). Near zero (\(|\Delta\log K|<1\)), the corresponding values are \(0.946\pm0.273\) and \(0.528\pm0.063\). These components describe the fitted predictive distribution; they are not independent experimental estimates of measurement noise or data scarcity.
+
+After normalization within eligible cells, uncertainty is nearly identical between regimes (\(1.010\pm0.214\) versus \(1.009\pm0.467\)), while normalized error remains different (\(1.120\pm0.101\) versus \(0.737\pm0.310\)). Thus, uncertainty scales strongly with the accessible selectivity range, but error differences are not entirely explained by that scale.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figS3_uncertainty_by_regime.pdf}
+\caption{Uncertainty and error by selectivity regime. (a) Predictive uncertainty and MAE for \(|\Delta\log K|<1\) and \(|\Delta\log K|>1\). (b) The corresponding normalized quantities, each divided by the observed target spread in its cell. Bars are fold means and error bars are fold standard deviations.}
+\label{fig:S3}
+\end{figure}
+
+\subsection{Composed versus direct selectivity models}
+
+Composed uncertainty propagation assumes independent errors for the two absolute-binding predictions. Direct models instead assign uncertainty to the selectivity target itself. Point predictions have similar accuracy across the two constructions, but interval calibration differs.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.352\linewidth}>{\raggedright\arraybackslash}p{0.176\linewidth}>{\raggedright\arraybackslash}p{0.176\linewidth}>{\raggedright\arraybackslash}p{0.176\linewidth}@{}}
+\caption{Pair-averaged performance of selectivity composed from absolute-binding predictions.}\label{tab:S7}\\
+\toprule
+Source model & RMSE & PICP90 & ACE \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Source model & RMSE & PICP90 & ACE \\
+\midrule
+\endhead
+Monte Carlo dropout MLP & 2.006 \(\pm\) 0.166 & 0.888 \(\pm\) 0.013 & 0.200 \(\pm\) 0.006 \\
+SNGP & 2.196 \(\pm\) 0.153 & 0.839 \(\pm\) 0.015 & 0.200 \(\pm\) 0.003 \\
+Full variational BNN ensemble & 2.337 \(\pm\) 0.229 & 0.819 \(\pm\) 0.019 & 0.201 \(\pm\) 0.007 \\
+Heteroscedastic MLP & 2.344 \(\pm\) 0.241 & 0.941 \(\pm\) 0.029 & 0.203 \(\pm\) 0.013 \\
+SNGP ensemble & 2.141 \(\pm\) 0.154 & 0.864 \(\pm\) 0.016 & 0.204 \(\pm\) 0.004 \\
+Full variational BNN & 2.373 \(\pm\) 0.243 & 0.889 \(\pm\) 0.021 & 0.205 \(\pm\) 0.006 \\
+Monte Carlo dropout MLP ensemble & 1.937 \(\pm\) 0.165 & 0.909 \(\pm\) 0.014 & 0.208 \(\pm\) 0.002 \\
+Heteroscedastic MLP ensemble & 2.314 \(\pm\) 0.201 & 0.946 \(\pm\) 0.029 & 0.212 \(\pm\) 0.014 \\
+Sparse variational GPR & 2.233 \(\pm\) 0.283 & 0.943 \(\pm\) 0.017 & 0.240 \(\pm\) 0.006 \\
+Evidential MLP & 2.141 \(\pm\) 0.151 & 0.959 \(\pm\) 0.060 & 0.372 \(\pm\) 0.154 \\
+Evidential D-MPNN & 2.172 \(\pm\) 0.195 & 0.963 \(\pm\) 0.043 & 0.378 \(\pm\) 0.066 \\
+Evidential MLP ensemble & 2.150 \(\pm\) 0.170 & 0.969 \(\pm\) 0.046 & 0.380 \(\pm\) 0.149 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+Three point-only composed models give pair-averaged RMSE values of \(2.002\pm0.182\) (RDKit MLP), \(2.007\pm0.204\) (XGBoost), and \(2.109\pm0.121\) (point D-MPNN).
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.352\linewidth}>{\raggedright\arraybackslash}p{0.176\linewidth}>{\raggedright\arraybackslash}p{0.176\linewidth}>{\raggedright\arraybackslash}p{0.176\linewidth}@{}}
+\caption{Pair-averaged performance of direct selectivity models.}\label{tab:S8}\\
+\toprule
+Model & RMSE & PICP90 & ACE \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Model & RMSE & PICP90 & ACE \\
+\midrule
+\endhead
+\textbf{Heteroscedastic MLP ensemble (selected)} & \textbf{2.078 \(\pm\) 0.130} & \textbf{0.861 \(\pm\) 0.034} & \textbf{0.153 \(\pm\) 0.009} \\
+Heteroscedastic MLP & 2.104 \(\pm\) 0.091 & 0.835 \(\pm\) 0.046 & 0.153 \(\pm\) 0.013 \\
+Evidential MLP ensemble & 2.009 \(\pm\) 0.112 & 0.820 \(\pm\) 0.044 & 0.168 \(\pm\) 0.021 \\
+Evidential MLP & 2.060 \(\pm\) 0.095 & 0.799 \(\pm\) 0.050 & 0.174 \(\pm\) 0.021 \\
+Monte Carlo dropout MLP ensemble & 1.933 \(\pm\) 0.093 & 0.813 \(\pm\) 0.014 & 0.187 \(\pm\) 0.007 \\
+Monte Carlo dropout MLP & 1.999 \(\pm\) 0.104 & 0.785 \(\pm\) 0.012 & 0.191 \(\pm\) 0.008 \\
+SNGP ensemble & 2.061 \(\pm\) 0.107 & 0.776 \(\pm\) 0.019 & 0.197 \(\pm\) 0.009 \\
+Full variational BNN & 2.239 \(\pm\) 0.124 & 0.822 \(\pm\) 0.025 & 0.198 \(\pm\) 0.005 \\
+SNGP & 2.112 \(\pm\) 0.101 & 0.750 \(\pm\) 0.021 & 0.200 \(\pm\) 0.010 \\
+Sparse variational GPR & 2.030 \(\pm\) 0.151 & 0.870 \(\pm\) 0.020 & 0.200 \(\pm\) 0.005 \\
+Evidential D-MPNN & 2.054 \(\pm\) 0.216 & 0.633 \(\pm\) 0.030 & 0.240 \(\pm\) 0.015 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+Composed models span pair-averaged RMSE 1.937--2.373 and direct models span 1.933--2.239. The best composed ACE is 0.200; nine of eleven direct models perform better and one matches it. The evidential composed models cover 96--97\% of observations at nominal 90\% coverage, producing broad intervals with ACE 0.372--0.380. Direct modeling is therefore preferred on calibration rather than point accuracy.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figS4_selectivity_construction.pdf}
+\caption{Accuracy and calibration for all selectivity models. (a) Pair-averaged ACE for every interval-bearing model, colored by construction. (b) Pair-averaged RMSE versus ACE; vertical rules denote point-only models, and the star denotes the selected model. Error bars are fold standard deviations.}
+\label{fig:S4}
+\end{figure}
+
+\section{Unit of analysis and error statistic}
+
+\subsection{Cell definition and eligibility}
+
+A cell comprises the held-out ligands for one species-level metal pair in one fold. Eligibility requires at least 20 held-out ligands, nonzero observed-target variance, and at least five distinct values of the score under test. In total, 1,124 cells qualify, and the eligible set is common to all nonconstant scores.
+
+\subsection{Purpose of normalized error}
+
+Normalization divides error by the observed target spread within each cell. It leaves rankings, retained subsets, and within-cell rank correlations unchanged, but changes the contribution of each pair to cross-pair averages. It therefore tests whether conclusions depend on pairs with unusually wide selectivity ranges. Absolute \(\Delta\log K\) remains the primary unit; normalized error is a sensitivity analysis.
+
+\subsection{Absolute and normalized error}
+
+Pairs with large differences in binding strength tend to span wider selectivity ranges and have larger absolute errors. Absolute and normalized errors consequently rank pairs differently. For example, the ratio of mean absolute error between rare-earth/rare-earth pairs and other pairs is 3.734, whereas the corresponding normalized-error ratio is 0.877. Both units are reported where their interpretation differs.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figS5_raw_versus_normalized.pdf}
+\caption{Relationship between absolute and normalized error. Each point is one metal pair. (a) Mean absolute error against observed selectivity spread. (b) Absolute error against normalized error; the dotted line marks normalized error equal to one.}
+\label{fig:S5}
+\end{figure}
+
+\section{Candidate applicability criteria}
+
+\subsection{Twenty-three-criterion screen}
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.420\linewidth}>{\raggedright\arraybackslash}p{0.223\linewidth}>{\raggedright\arraybackslash}p{0.236\linewidth}@{}}
+\caption{Fold-mean Spearman correlation with absolute held-out error.}\label{tab:S9}\\
+\toprule
+Score & Family & \(\rho\), mean \(\pm\) SD \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Score & Family & \(\rho\), mean \(\pm\) SD \\
+\midrule
+\endhead
+Learned-embedding Mahalanobis nearest-neighbor & Learned embedding & $-$0.120 \(\pm\) 0.059 \\
+Fingerprint 5-nearest-neighbor mean & Fingerprint & $-$0.092 \(\pm\) 0.076 \\
+Fingerprint 10-nearest-neighbor mean & Fingerprint & $-$0.088 \(\pm\) 0.084 \\
+Fingerprint nearest-neighbor & Fingerprint & $-$0.087 \(\pm\) 0.070 \\
+Learned-embedding standardized Euclidean nearest-neighbor & Learned embedding & $-$0.068 \(\pm\) 0.051 \\
+Learned-embedding standardized Euclidean 5-nearest-neighbor mean & Learned embedding & $-$0.065 \(\pm\) 0.077 \\
+Learned-embedding standardized Euclidean 10-nearest-neighbor mean & Learned embedding & $-$0.054 \(\pm\) 0.088 \\
+Learned-embedding cosine nearest-neighbor & Learned embedding & $-$0.053 \(\pm\) 0.035 \\
+Learned-embedding Mahalanobis centroid & Learned embedding & $-$0.050 \(\pm\) 0.081 \\
+Learned-embedding Euclidean nearest-neighbor & Learned embedding & $-$0.016 \(\pm\) 0.043 \\
+Descriptor Mahalanobis nearest-neighbor & Joint descriptor & +0.092 \(\pm\) 0.062 \\
+Fingerprint median & Fingerprint & +0.102 \(\pm\) 0.096 \\
+Descriptor Mahalanobis 5-nearest-neighbor mean & Joint descriptor & +0.109 \(\pm\) 0.062 \\
+Descriptor Mahalanobis 10-nearest-neighbor mean & Joint descriptor & +0.118 \(\pm\) 0.062 \\
+Descriptor Mahalanobis centroid & Joint descriptor & +0.125 \(\pm\) 0.076 \\
+Descriptor Mahalanobis median & Joint descriptor & +0.127 \(\pm\) 0.075 \\
+Descriptor Euclidean nearest-neighbor & Joint descriptor & +0.158 \(\pm\) 0.082 \\
+Descriptor Euclidean median & Joint descriptor & +0.250 \(\pm\) 0.078 \\
+Training-frequency count & Training support & +0.274 \(\pm\) 0.024 \\
+\(\sigma_{\mathrm{epi,between}}\) & Uncertainty & +0.589 \(\pm\) 0.019 \\
+\(\sigma_{\mathrm{epi,within}}\) & Uncertainty & +0.635 \(\pm\) 0.025 \\
+\(\sigma_{\mathrm{aleatoric}}\) & Uncertainty & +0.646 \(\pm\) 0.020 \\
+\(\sigma_{\mathrm{total}}\) & Uncertainty & +0.648 \(\pm\) 0.020 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+All seven learned-embedding distances and all three fingerprint nearest-neighbor variants have negative mean associations. All seven joint-descriptor distances have positive associations. Median aggregation performs best within the fingerprint and Euclidean families and is comparable to centroid aggregation for Mahalanobis distance. Main-text Figure 2 therefore uses the best-performing aggregation of each distance family.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figS6_pooled_score_inventory.pdf}
+\caption{Error-ordering association for all 23 criteria. Fold-mean Spearman correlations with absolute held-out error, with fold standard deviations. The six criteria shown in main-text Figure 2 are highlighted. Learned-embedding distances use a separately trained D-MPNN; other criteria use the selected model or its training data.}
+\label{fig:S6}
+\end{figure}
+
+\subsection{Interpretation of the screen}
+
+The training-frequency count outranks molecular distances in the unrestricted row-wise screen because it is constant within a metal pair and therefore captures differences between pairs. Matched-population and within-pair analyses below separate this between-pair effect from the ability to order individual predictions.
+
+\section{Retention protocols and results}
+
+Pooled retention ranks all held-out rows in a fold, whereas within-pair retention ranks candidates separately inside each eligible cell. Because pair eligibility is recomputed after pooled retention, the pair-averaged random-retention curve need not be horizontal. The same eligibility principle applies to the Liu extraction dataset in S10.
+
+\subsection{Pooled retention on the free population}
+
+Against an unfiltered pair-averaged RMSE of \(2.078\pm0.130\) over 801.6 pairs per fold, 50\% retention gives the following results. Random retention was recomputed from the saved fold predictions using the documented seed and 20 permutations per fold.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.587\linewidth}>{\raggedright\arraybackslash}p{0.293\linewidth}@{}}
+\caption{Pair-averaged RMSE at 50\% pooled retention.}\label{tab:S10}\\
+\toprule
+Criterion & RMSE \\
+\midrule
+\endfirsthead
+\multicolumn{2}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Criterion & RMSE \\
+\midrule
+\endhead
+\(\sigma_{\mathrm{total}}\) & \textbf{0.730 \(\pm\) 0.084} \\
+\(\sigma_{\mathrm{aleatoric}}\) & 0.734 \(\pm\) 0.095 \\
+Training-frequency count & 0.955 \(\pm\) 0.178 \\
+Descriptor Euclidean median & 1.404 \(\pm\) 0.233 \\
+Descriptor Euclidean nearest-neighbor & 1.532 \(\pm\) 0.150 \\
+Descriptor Mahalanobis median & 1.580 \(\pm\) 0.193 \\
+Descriptor Mahalanobis centroid & 1.586 \(\pm\) 0.198 \\
+Descriptor Mahalanobis nearest-neighbor & 1.635 \(\pm\) 0.146 \\
+Fingerprint median & 1.702 \(\pm\) 0.236 \\
+Random retention & 1.810 \(\pm\) 0.071 \\
+Fingerprint nearest-neighbor & 1.888 \(\pm\) 0.131 \\
+Predicted magnitude & 2.361 \(\pm\) 0.175 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+Predictive uncertainty gives the largest error reduction. Fingerprint nearest-neighbor retention is slightly worse than random retention at the same fraction.
+
+\subsection{Matched-population control}
+
+At 50\% retention, restricting uncertainty, four deterministic comparators, and random retention to the pairs eligible under all deterministic criteria gives 296.4 pairs per fold. This control holds the evaluated pair population fixed.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.420\linewidth}>{\raggedright\arraybackslash}p{0.217\linewidth}>{\raggedright\arraybackslash}p{0.244\linewidth}@{}}
+\caption{Pair-averaged RMSE at 50\% retention on free and matched populations.}\label{tab:S11}\\
+\toprule
+Criterion & Free population & Matched population \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Criterion & Free population & Matched population \\
+\midrule
+\endhead
+\(\sigma_{\mathrm{total}}\) & 0.730 \(\pm\) 0.084 & \textbf{0.720 \(\pm\) 0.094} \\
+Descriptor Euclidean median & 1.404 \(\pm\) 0.233 & 0.844 \(\pm\) 0.102 \\
+Descriptor Mahalanobis centroid & 1.586 \(\pm\) 0.198 & 1.046 \(\pm\) 0.102 \\
+Fingerprint median & 1.702 \(\pm\) 0.236 & 1.128 \(\pm\) 0.142 \\
+Random retention & 1.810 \(\pm\) 0.071 & 1.245 \(\pm\) 0.073 \\
+Fingerprint nearest-neighbor & 1.888 \(\pm\) 0.131 & 1.251 \(\pm\) 0.127 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+Including the training-frequency count reduces the common population to 109.2 pairs. On that population, RMSE is 0.557 for uncertainty, 0.627 for descriptor Euclidean median, 0.721 for descriptor Mahalanobis centroid, 0.820 for fingerprint median, 0.905 for fingerprint nearest-neighbor, 0.926 for random retention, and 0.949 for training frequency.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.343\linewidth}>{\raggedright\arraybackslash}p{0.107\linewidth}>{\raggedright\arraybackslash}p{0.333\linewidth}>{\raggedright\arraybackslash}p{0.097\linewidth}@{}}
+\caption{Paired RMSE differences on the matched population at 50\% retention. Intervals use 2,000 ligand-cluster bootstraps within outer folds, with fixed selected sets and the same eligible-pair population in each paired contrast.}\label{tab:S12}\\
+\toprule
+Contrast & Difference & 95\% ligand-cluster bootstrap CI & Pairs won \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Contrast & Difference & 95\% ligand-cluster bootstrap CI & Pairs won \\
+\midrule
+\endhead
+Uncertainty $-$ Descriptor Euclidean median & $-$0.125 & $-$0.191 to $-$0.063 & 58.1\% \\
+Uncertainty $-$ Descriptor Mahalanobis centroid & $-$0.327 & $-$0.440 to $-$0.204 & 74.0\% \\
+Uncertainty $-$ random & $-$0.525 & $-$0.601 to $-$0.410 & 85.5\% \\
+Descriptor Euclidean median $-$ random & $-$0.400 & $-$0.474 to $-$0.278 & 88.1\% \\
+Descriptor Mahalanobis centroid $-$ random & $-$0.198 & $-$0.273 to $-$0.082 & 69.4\% \\
+Fingerprint median $-$ random & $-$0.116 & $-$0.197 to $-$0.008 & 57.7\% \\
+Fingerprint nearest-neighbor $-$ random & +0.007 & $-$0.073 to +0.115 & 45.0\% \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\subsection{Pair eligibility and between-pair variation}
+
+Global retention can remove pairs either because all rows exceed the cutoff or because fewer than three rows remain. Training frequency retains or removes complete pairs because it is constant within a pair. At 50\% retention, predictive uncertainty retains 328.2 eligible pairs per fold, compared with 530.6 for descriptor Euclidean median and 606.6 for fingerprint nearest-neighbor distance.
+
+Approximately 65\% of uncertainty rank variance lies between pairs, compared with 14--16\% for the molecular distances. This explains why the training-frequency count and uncertainty can benefit from both between-pair and within-pair ordering, while ligand-only distances mainly thin each pair. The matched-population control quantifies the residual advantage after this population effect is removed.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figS7_aggregation_decomposition.pdf}
+\caption{Pooled and within-pair retention. (a) Pair-averaged RMSE at 50\% under pooled retention, pooled retention restricted to within-pair-eligible cells, and within-pair retention. (b) Pair-eligibility accounting under pooled retention. (c) Share of each score's rank variance between metal pairs.}
+\label{fig:S7}
+\end{figure}
+
+\subsection{Within-pair retention}
+
+Within-pair retention keeps \(k=\max(2,\operatorname{round}(rn))\) candidates in each eligible cell. It fixes the evaluated population by construction and addresses candidate ordering for a specified metal pair. The unfiltered pair-averaged RMSE on this population is \(1.323\pm0.138\).
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.433\linewidth}>{\raggedright\arraybackslash}p{0.223\linewidth}>{\raggedright\arraybackslash}p{0.223\linewidth}@{}}
+\caption{Within-pair RMSE in \(\Delta\log K\) units.}\label{tab:S13}\\
+\toprule
+Criterion & 50\% retention & 30\% retention \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Criterion & 50\% retention & 30\% retention \\
+\midrule
+\endhead
+\(\sigma_{\mathrm{total}}\) & \textbf{0.771 \(\pm\) 0.054} & \textbf{0.660 \(\pm\) 0.047} \\
+\(\sigma_{\mathrm{aleatoric}}\) & 0.776 \(\pm\) 0.063 & 0.668 \(\pm\) 0.050 \\
+Descriptor Euclidean median & 0.909 \(\pm\) 0.081 & 0.790 \(\pm\) 0.044 \\
+Descriptor Mahalanobis centroid & 1.042 \(\pm\) 0.079 & 0.909 \(\pm\) 0.059 \\
+Fingerprint median & 1.154 \(\pm\) 0.145 & 1.106 \(\pm\) 0.105 \\
+Fingerprint nearest-neighbor & 1.276 \(\pm\) 0.134 & 1.325 \(\pm\) 0.129 \\
+Random retention & 1.288 \(\pm\) 0.112 & 1.255 \(\pm\) 0.096 \\
+Predicted magnitude & 1.509 \(\pm\) 0.222 & 1.618 \(\pm\) 0.286 \\
+Training-frequency count & Undefined & Undefined \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+At 50\% retention, uncertainty-minus-random RMSE is $-$0.518 (95\% CI, $-$0.554 to $-$0.477), with lower error in 95\% of cells. Uncertainty-minus-descriptor-Euclidean-median is $-$0.138 ($-$0.159 to $-$0.114; 76\% of cells). Fingerprint nearest-neighbor-minus-random is $-$0.012 ($-$0.028 to +0.016; 47\%). At 30\%, the latter becomes +0.070 (+0.042 to +0.109).
+
+\subsection{Normalized within-pair retention}
+
+The unfiltered normalized error is \(0.974\pm0.256\). Normalization leaves the qualitative ordering intact.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.433\linewidth}>{\raggedright\arraybackslash}p{0.223\linewidth}>{\raggedright\arraybackslash}p{0.223\linewidth}@{}}
+\caption{Within-pair normalized RMSE.}\label{tab:S14}\\
+\toprule
+Criterion & 50\% retention & 30\% retention \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Criterion & 50\% retention & 30\% retention \\
+\midrule
+\endhead
+\(\sigma_{\mathrm{total}}\) & \textbf{0.516 \(\pm\) 0.072} & \textbf{0.436 \(\pm\) 0.043} \\
+\(\sigma_{\mathrm{aleatoric}}\) & 0.520 \(\pm\) 0.079 & 0.444 \(\pm\) 0.050 \\
+Descriptor Euclidean median & 0.608 \(\pm\) 0.054 & 0.523 \(\pm\) 0.057 \\
+Descriptor Mahalanobis centroid & 0.714 \(\pm\) 0.038 & 0.641 \(\pm\) 0.019 \\
+Fingerprint median & 0.779 \(\pm\) 0.035 & 0.743 \(\pm\) 0.036 \\
+Fingerprint nearest-neighbor & 0.859 \(\pm\) 0.065 & 0.899 \(\pm\) 0.048 \\
+Random retention & 0.928 \(\pm\) 0.186 & 0.891 \(\pm\) 0.147 \\
+Predicted magnitude & 1.167 \(\pm\) 0.402 & 1.302 \(\pm\) 0.542 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+At 30\% retention, all fingerprint nearest-neighbor variants are at or above random retention. The principal uncertainty advantage therefore does not depend on the absolute error scale.
+
+\subsection{Second model and learned embeddings}
+
+The learned-embedding distances use a separately trained evidential D-MPNN. Evaluating those distances against that model's own errors provides a representation-matched test.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.587\linewidth}>{\raggedright\arraybackslash}p{0.293\linewidth}@{}}
+\caption{Pair-averaged RMSE at 50\% retention for the evidential D-MPNN.}\label{tab:S15}\\
+\toprule
+Criterion & RMSE \\
+\midrule
+\endfirsthead
+\multicolumn{2}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Criterion & RMSE \\
+\midrule
+\endhead
+Model predictive uncertainty & \textbf{0.858 \(\pm\) 0.162} \\
+Descriptor Euclidean median & 1.404 \(\pm\) 0.273 \\
+Fingerprint median & 1.676 \(\pm\) 0.273 \\
+Random retention & 1.798 \(\pm\) 0.161 \\
+Learned-embedding standardized Euclidean nearest-neighbor & 1.950 \(\pm\) 0.173 \\
+Learned-embedding Mahalanobis nearest-neighbor & 1.961 \(\pm\) 0.214 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+Both learned-embedding distances exceed random retention from 10\% through 80\% retention. The model's own uncertainty remains the best criterion, reproducing the primary ordering with a second architecture.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figS8_embedding_retention.pdf}
+\caption{Retention for the evidential D-MPNN. Curves compare its predictive uncertainty, descriptor Euclidean median, fingerprint median, two distances in its own learned embedding, and random retention. Bands are fold standard deviations.}
+\label{fig:S8}
+\end{figure}
+
+\section{Chemical and statistical associations of predictive uncertainty}
+
+\subsection{Training-support by uncertainty quartiles}
+
+Held-out rows were assigned to within-fold quartiles of training support and predictive uncertainty. Rows run from sparse to dense training support and columns from low to high uncertainty.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.303\linewidth}>{\raggedright\arraybackslash}p{0.212\linewidth}>{\raggedright\arraybackslash}p{0.121\linewidth}>{\raggedright\arraybackslash}p{0.121\linewidth}>{\raggedright\arraybackslash}p{0.121\linewidth}@{}}
+\caption{Normalized RMSE by training-support and uncertainty quartile.}\label{tab:S16}\\
+\toprule
+Training support & Uncertainty Q1 & Q2 & Q3 & Q4 \\
+\midrule
+\endfirsthead
+\multicolumn{5}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Training support & Uncertainty Q1 & Q2 & Q3 & Q4 \\
+\midrule
+\endhead
+Q1 (sparse) & 0.400 & 0.448 & 0.596 & 0.783 \\
+Q2 & 0.413 & 0.650 & 0.678 & 0.968 \\
+Q3 & 0.418 & 0.628 & 0.646 & 0.988 \\
+Q4 (dense) & 0.201 & 0.305 & 0.434 & 0.872 \\
+Uncertainty marginal & 0.407 & 0.509 & 0.558 & 0.872 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+The overall normalized error is 0.586. Training-support marginals are 0.622, 0.605, 0.593, and 0.525.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.303\linewidth}>{\raggedright\arraybackslash}p{0.212\linewidth}>{\raggedright\arraybackslash}p{0.121\linewidth}>{\raggedright\arraybackslash}p{0.121\linewidth}>{\raggedright\arraybackslash}p{0.121\linewidth}@{}}
+\caption{Mean absolute error in \(\Delta\log K\) by training-support and uncertainty quartile.}\label{tab:S17}\\
+\toprule
+Training support & Uncertainty Q1 & Q2 & Q3 & Q4 \\
+\midrule
+\endfirsthead
+\multicolumn{5}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Training support & Uncertainty Q1 & Q2 & Q3 & Q4 \\
+\midrule
+\endhead
+Q1 (sparse) & 0.545 & 0.821 & 1.438 & 2.974 \\
+Q2 & 0.280 & 0.650 & 1.321 & 2.524 \\
+Q3 & 0.223 & 0.509 & 0.940 & 2.150 \\
+Q4 (dense) & 0.275 & 0.545 & 0.898 & 1.817 \\
+Uncertainty marginal & 0.252 & 0.604 & 1.182 & 2.569 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+The overall absolute error is 1.152. Training-support marginals are 2.087, 1.116, 0.456, and 0.936. Uncertainty marginals increase monotonically in both units. Support marginals are unit-dependent, indicating that raw support effects partly reflect differences in target spread between metal pairs.
+
+\subsection{Chemical composition by uncertainty}
+
+Within the best-covered support quartile, the high- and low-uncertainty halves contain 34 species pairs, 33 of which occur in both halves. These shared pairs account for 98.9\% and 96.7\% of rows, respectively. The contrast therefore primarily partitions predictions within pairs rather than selecting disjoint sets of pairs.
+
+High- and low-uncertainty halves have mean favored \(\log K\) values of \(12.88\pm5.14\) and \(2.86\pm2.19\), mean \(|\Delta\log K|\) of \(4.15\pm3.34\) and \(0.43\pm0.44\), and normalized errors of \(0.872\pm0.051\) and \(0.201\pm0.060\). All pairs in both halves are isovalent. Mean absolute electronegativity differences are \(0.220\pm0.260\) and \(0.157\pm0.212\), and mean absolute covalent-radius differences are \(18.2\pm17.1\) and \(14.8\pm15.3\) pm. Background-electrolyte composition also differs, so this descriptive contrast does not isolate a single chemical cause. Representative low-uncertainty pairs include Ca/Mg, La/Nd, Gd/Nd, Co/Zn, and Mn/Zn; representative high-uncertainty pairs include Cu/Ni, Cu/Zn, Co/Cu, Cd/Cu, and Ca/Cu. These examples illustrate the pair-specific nature of the uncertainty contrast, including Ca/Mg versus Ca/Cu and Co/Zn versus Cu/Zn.
+
+\subsection{Partial correlations and regression}
+
+Partial rank correlations residualize ranked variables on the ranked control. Multiple rank regressions use standardized ranks; variance-inflation factors range from 1.05 to 1.92.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.217\linewidth}>{\raggedright\arraybackslash}p{0.433\linewidth}>{\raggedright\arraybackslash}p{0.230\linewidth}@{}}
+\caption{Partial rank associations with binding strength and training support.}\label{tab:S18}\\
+\toprule
+Quantity & Absolute units & Normalized units \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Quantity & Absolute units & Normalized units \\
+\midrule
+\endhead
+\(\rho(\sigma,\text{favored }\log K\mid\text{support})\) & +0.547 \(\pm\) 0.066 & +0.552 \(\pm\) 0.054 \\
+\(\rho(\sigma,\text{support}\mid\text{favored }\log K)\) & $-$0.221 \(\pm\) 0.058 & --- \\
+\(\rho(\text{error},\text{favored }\log K\mid\text{support})\) & +0.390 \(\pm\) 0.053 & +0.367 \(\pm\) 0.045 \\
+\(\rho(\text{error},\text{support}\mid\text{favored }\log K)\) & $-$0.228 \(\pm\) 0.050 & $-$0.009 \(\pm\) 0.057 \\
+Within-pair \(\rho(\sigma,\text{favored }\log K)\) & +0.682; 99.91\% of 1,124 cells positive & Invariant \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+Standardized regression coefficients for \(\sigma_{\mathrm{total}}\) are +0.503 \(\pm\) 0.074 for favored \(\log K\), +0.212 \(\pm\) 0.021 for oxidation-state difference, +0.204 \(\pm\) 0.016 for electronegativity difference, +0.128 \(\pm\) 0.025 for covalent-radius difference, and +0.074 \(\pm\) 0.064 for \(\log(1+\text{support})\). For absolute error, the favored-\(\log K\) coefficient is +0.354 \(\pm\) 0.059 and the support coefficient is $-$0.017 \(\pm\) 0.039.
+
+To test whether uncertainty merely restates predicted magnitude, both ranked uncertainty and ranked absolute error were residualized on ranked \(|\hat y|\). The partial association remains \(+0.428\pm0.026\), compared with the raw \(+0.648\pm0.020\). Predicted magnitude alone has association \(+0.541\pm0.029\).
+
+\subsection{Binding strength and error ordering}
+
+The association of uncertainty with favored \(\log K\) exceeds the corresponding association of absolute error: partial correlations are 0.547 versus 0.390, within-pair partial correlations are 0.682 versus 0.384, and standardized regression coefficients are 0.503 versus 0.354. In normalized units, the partial correlations are 0.552 versus 0.367. Predictive uncertainty is therefore used as an error-ordering score, not as a direct estimate of conditional error magnitude.
+
+\subsection{Robustness to cell threshold and model choice}
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.169\linewidth}>{\raggedright\arraybackslash}p{0.087\linewidth}>{\raggedright\arraybackslash}p{0.162\linewidth}>{\raggedright\arraybackslash}p{0.050\linewidth}>{\raggedright\arraybackslash}p{0.200\linewidth}>{\raggedright\arraybackslash}p{0.144\linewidth}>{\raggedright\arraybackslash}p{0.069\linewidth}@{}}
+\caption{Robustness of within-pair error ordering.}\label{tab:S19}\\
+\toprule
+Analysis & Cells per fold & Unfiltered normalized RMSE & \(\rho(\sigma)\) & \(\rho\)(fingerprint nearest-neighbor) & Uncertainty RMSE at 50\% & Random RMSE \\
+\midrule
+\endfirsthead
+\multicolumn{7}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Analysis & Cells per fold & Unfiltered normalized RMSE & \(\rho(\sigma)\) & \(\rho\)(fingerprint nearest-neighbor) & Uncertainty RMSE at 50\% & Random RMSE \\
+\midrule
+\endhead
+Minimum 20 ligands per cell & 225 & 0.974 & +0.436 & $-$0.093 & 0.516 & 0.928 \\
+Minimum 10 ligands per cell & 369 & 0.920 & +0.395 & $-$0.074 & 0.541 & 0.884 \\
+Minimum 5 ligands per cell & 588 & 0.936 & +0.355 & $-$0.081 & 0.608 & 0.894 \\
+Monte Carlo dropout MLP & 225 & 0.917 & +0.362 & $-$0.088 & 0.570 & 0.899 \\
+Evidential MLP ensemble & 225 & 0.833 & +0.430 & $-$0.087 & 0.514 & 0.818 \\
+Evidential D-MPNN & 225 & 0.884 & +0.370 & $-$0.063 & 0.571 & 0.866 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+Relaxing the cell threshold attenuates but does not eliminate the uncertainty association. Across four models spanning two representations and three uncertainty formalisms, uncertainty remains positively associated with error and fingerprint nearest-neighbor distance remains negatively associated.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figS9_robustness.pdf}
+\caption{Robustness of within-pair error ordering. (a) Associations for predictive uncertainty and fingerprint nearest-neighbor distance at cell-size thresholds of 20, 10, and 5. (b) The same associations for four models with native uncertainty.}
+\label{fig:S9}
+\end{figure}
+
+\section{Auxiliary analysis: candidate acquisition in the stability-constant dataset}
+
+\subsection{Pair-task inventory}
+
+The pair-acquisition replay asks which ligands to measure for a specified separation. The two objectives are target-direction \(\Delta\log K>1\) and \(|\Delta\log K|<1\). They yield \(945\pm67\) and \(463\pm56\) pair tasks per fold, respectively. High-selectivity pairs are evaluated in both orientations; restricting to the canonical orientation gives \(438.8\pm18.6\) tasks and preserves the rule ordering.
+
+\subsection{Event precision}
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.138\linewidth}>{\raggedright\arraybackslash}p{0.160\linewidth}>{\raggedright\arraybackslash}p{0.116\linewidth}>{\raggedright\arraybackslash}p{0.116\linewidth}>{\raggedright\arraybackslash}p{0.116\linewidth}>{\raggedright\arraybackslash}p{0.116\linewidth}>{\raggedright\arraybackslash}p{0.116\linewidth}@{}}
+\caption{Event precision for six acquisition rules.}\label{tab:S20}\\
+\toprule
+Rule & High selectivity, \(k=1\) & \(k=5\) & \(k=10\) & Near zero, \(k=1\) & \(k=5\) & \(k=10\) \\
+\midrule
+\endfirsthead
+\multicolumn{7}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Rule & High selectivity, \(k=1\) & \(k=5\) & \(k=10\) & Near zero, \(k=1\) & \(k=5\) & \(k=10\) \\
+\midrule
+\endhead
+Standardized margin & \textbf{0.831 \(\pm\) 0.059} & \textbf{0.716 \(\pm\) 0.051} & \textbf{0.596 \(\pm\) 0.048} & 0.799 \(\pm\) 0.026 & 0.704 \(\pm\) 0.015 & 0.694 \(\pm\) 0.023 \\
+Lower bound, \(1\sigma\) & 0.795 \(\pm\) 0.049 & 0.675 \(\pm\) 0.043 & 0.554 \(\pm\) 0.049 & 0.806 \(\pm\) 0.026 & 0.703 \(\pm\) 0.015 & 0.697 \(\pm\) 0.023 \\
+Lower bound, \(2\sigma\) & 0.732 \(\pm\) 0.047 & 0.626 \(\pm\) 0.034 & 0.509 \(\pm\) 0.043 & \textbf{0.811 \(\pm\) 0.029} & 0.703 \(\pm\) 0.016 & 0.695 \(\pm\) 0.023 \\
+Lower bound, \(3\sigma\) & 0.669 \(\pm\) 0.050 & 0.574 \(\pm\) 0.030 & 0.455 \(\pm\) 0.040 & 0.802 \(\pm\) 0.027 & 0.700 \(\pm\) 0.017 & 0.693 \(\pm\) 0.023 \\
+Predicted value & 0.823 \(\pm\) 0.067 & 0.702 \(\pm\) 0.049 & 0.583 \(\pm\) 0.052 & 0.748 \(\pm\) 0.020 & 0.676 \(\pm\) 0.019 & 0.675 \(\pm\) 0.021 \\
+Random & 0.639 \(\pm\) 0.035 & 0.542 \(\pm\) 0.019 & 0.427 \(\pm\) 0.035 & 0.569 \(\pm\) 0.027 & 0.522 \(\pm\) 0.022 & 0.536 \(\pm\) 0.021 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+Every model-based rule exceeds random acquisition. The standardized margin gives the highest high-selectivity event precision, whereas lower confidence bounds perform best near zero. This difference reflects the positive association between uncertainty and predicted selectivity magnitude.
+
+\subsection{Any-hit rate and regret}
+
+At \(k=5\), standardized-margin any-hit rate is \(0.962\pm0.021\) for high selectivity, compared with \(0.852\pm0.021\) for random acquisition. For near-zero acquisition, every model-based rule exceeds 0.975, compared with 0.913 for random.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.226\linewidth}>{\raggedright\arraybackslash}p{0.190\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.107\linewidth}>{\raggedright\arraybackslash}p{0.262\linewidth}@{}}
+\caption{Regret for high-selectivity acquisition.}\label{tab:S21}\\
+\toprule
+Rule & Regret@1 & Regret@5 & Regret@10 & Pool optimum in top 10 \\
+\midrule
+\endfirsthead
+\multicolumn{5}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Rule & Regret@1 & Regret@5 & Regret@10 & Pool optimum in top 10 \\
+\midrule
+\endhead
+Predicted value & \textbf{1.738 \(\pm\) 0.376} & \textbf{0.540} & \textbf{0.422} & 74\% \\
+Lower bound, \(1\sigma\) & 2.116 \(\pm\) 0.279 & 0.901 & 0.818 & 60\% \\
+Standardized margin & 2.508 \(\pm\) 0.244 & 0.754 & 0.473 & 74\% \\
+Lower bound, \(2\sigma\) & 2.973 \(\pm\) 0.285 & 1.509 & 1.259 & 48\% \\
+Lower bound, \(3\sigma\) & 3.746 \(\pm\) 0.370 & 2.018 & 1.756 & 37\% \\
+Random & 4.211 \(\pm\) 0.255 & 1.710 & 1.256 & 46\% \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+The observed pool optimum is \(7.535\pm0.909\). Predicted-value ranking minimizes regret because regret rewards recovering the single largest observed value, whereas uncertainty-aware rules emphasize candidates confidently beyond the event threshold. Event precision and regret therefore measure different acquisition objectives.
+
+\subsection{Event-threshold sensitivity}
+
+The analysis was repeated with high selectivity defined by \(\Delta\log K>2\) and near zero by \(|\Delta\log K|<1/2\). These definitions yield \(739\pm70\) and \(346\pm36\) pair tasks per fold.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.246\linewidth}>{\raggedright\arraybackslash}p{0.220\linewidth}>{\raggedright\arraybackslash}p{0.207\linewidth}>{\raggedright\arraybackslash}p{0.207\linewidth}@{}}
+\caption{Acquisition at stricter event thresholds.}\label{tab:S22}\\
+\toprule
+Rule & Event precision@1 & Any hit@10 & Regret@1 \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Rule & Event precision@1 & Any hit@10 & Regret@1 \\
+\midrule
+\endhead
+Standardized margin & \textbf{0.833 \(\pm\) 0.063} & \textbf{0.988 \(\pm\) 0.009} & 2.534 \(\pm\) 0.396 \\
+Predicted value & 0.830 \(\pm\) 0.061 & 0.959 \(\pm\) 0.016 & \textbf{1.813 \(\pm\) 0.394} \\
+Lower bound, \(1\sigma\) & 0.790 \(\pm\) 0.051 & 0.906 \(\pm\) 0.034 & 2.255 \(\pm\) 0.301 \\
+Lower bound, \(2\sigma\) & 0.718 \(\pm\) 0.042 & 0.855 \(\pm\) 0.043 & 3.260 \(\pm\) 0.351 \\
+Lower bound, \(3\sigma\) & 0.633 \(\pm\) 0.055 & 0.805 \(\pm\) 0.050 & 4.176 \(\pm\) 0.497 \\
+Random & 0.600 \(\pm\) 0.032 & 0.877 \(\pm\) 0.036 & 4.657 \(\pm\) 0.259 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+The standardized margin again leads on high-selectivity event precision, while predicted-value ranking again minimizes regret. The model's advantage over random acquisition persists under the stricter definitions.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figS10_acquisition_threshold_sensitivity.pdf}
+\caption{Acquisition at stricter event thresholds. High-selectivity events are \(\Delta\log K>2\) and near-zero events are \(|\Delta\log K|<1/2\). Panels show event precision, any-hit rate, and regret for both objectives. Bars are fold means and error bars are fold standard deviations.}
+\label{fig:S10}
+\end{figure}
+
+\section{External transferability datasets and analyses}
+
+\subsection{Sources, filtering, and cohort construction}
+
+BigSolDB v2.2 was obtained from Zenodo (DOI: 10.5281/zenodo.22648301). The target was temperature-dependent \(\log S\). Finite targets and temperatures were required. Known non-equilibrium measurements and records with observed polymorph transitions, hydrate or solvate formation, dehydration, or other listed phase changes were excluded. Unknown optional protocol labels were retained. Solute and solvent structures were canonicalized with RDKit, invalid structures were excluded, and exact source/condition/solid-form replicates were median-aggregated.
+
+The second external dataset is the lanthanide liquid--liquid extraction dataset published by Liu et al. in \emph{Advancing Rare-Earth Separation by Machine Learning} (DOI: 10.1021/jacsau.2c00122), hereafter the Liu extraction dataset. Historical records were matched exactly by ligand feature block, publication source, and all 21 condition fields. Exact replicate metal measurements were median-aggregated before pair construction. Metal pairs were oriented by increasing atomic number, and the target was modeled directly as
+
+\[
+\log_{10}\alpha_{X/Y}=\log_{10}D_X-\log_{10}D_Y.
+\]
+
+Prospective-only records were excluded from training and historical retention analysis.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.704\linewidth}>{\raggedright\arraybackslash}p{0.176\linewidth}@{}}
+\caption{External cohort construction.}\label{tab:S23}\\
+\toprule
+Dataset and stage & Rows \\
+\midrule
+\endfirsthead
+\multicolumn{2}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Dataset and stage & Rows \\
+\midrule
+\endhead
+BigSolDB raw joined records & 125,752 \\
+Finite \(\log S\) and temperature & 122,249 \\
+Known non-equilibrium measurements excluded & 120,899 \\
+Observed phase changes excluded & 119,044 \\
+Valid structures and descriptors & 119,044 \\
+Exact replicate median aggregation & \textbf{119,043} \\
+Liu extraction matched-condition metal-pair rows & \textbf{6,298} \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+The final BigSolDB cohort contains 1,581 canonical solutes, 72 solvents, and 1,792 sources. The Liu extraction cohort derives from 1,146 condition--metal observations and covers 76 ligands, 114 condition cells, 14 metals, and 91 metal pairs.
+
+\subsection{Features, grouped splits, and training}
+
+BigSolDB inputs comprise 187 selected RDKit descriptors for each of solute and solvent plus temperature (375 features). Liu extraction inputs comprise 2,048 released ECFP bits, 208 released RDKit descriptors, 21 condition descriptors, and 14 descriptors for each oriented metal (2,305 features). Target, publication-reference, source, and prospective-only fields were excluded from predictors.
+
+Five outer \texttt{\detokenize{GroupKFold}} folds were formed by canonical solute for BigSolDB and ligand identity for the Liu extraction dataset. For each outer fold, 20\% of outer-training groups formed a grouped validation partition. Preprocessing was fitted to outer-training data only. Both datasets used the same five-member heteroscedastic MLP ensemble family with hidden layers [512, 512, 256], 30 Monte Carlo dropout passes, and no new hyperparameter search.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.440\linewidth}>{\raggedright\arraybackslash}p{0.440\linewidth}@{}}
+\caption{Fixed training configuration for the selected heteroscedastic MLP ensemble on all three datasets.}\label{tab:S24}\\
+\toprule
+Setting & Value \\
+\midrule
+\endfirsthead
+\multicolumn{2}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Setting & Value \\
+\midrule
+\endhead
+Ensemble and hidden layers & Five members per fold; [512, 512, 256] with ReLU activations \\
+Prediction heads & Per-row mean and log aleatoric variance \\
+Dropout probability & 0.2 during training and Monte Carlo inference \\
+Training objective & Heteroscedastic Gaussian negative log-likelihood \\
+Optimizer & AdamW \\
+Learning rate & 0.001 \\
+Weight decay & \(10^{-5}\) \\
+Batch size & 2,048 \\
+Maximum epochs / early-stopping patience & 200 / 25 epochs \\
+Checkpoint selection & Minimum validation predictive negative log-likelihood \\
+Log-variance clamp & \([-8,8]\) \\
+Monte Carlo dropout passes & 30 for validation and held-out inference \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+BigSolDB folds contain 23,808--23,809 test rows and 316--317 test solutes. Liu extraction folds contain 1,258--1,261 test pair rows and 15--16 test ligands. Integrity checks confirmed zero group overlap between partitions and exactly one outer-test occurrence of every row.
+
+\subsection{External applicability criteria}
+
+For BigSolDB, fingerprint distance is one minus the maximum Morgan-fingerprint Tanimoto similarity between the held-out solute and any outer-training solute. Mahalanobis distance is calculated from the outer-training centroid in the standardized joint solute--solvent RDKit descriptor space, excluding temperature.
+
+For the Liu extraction dataset, fingerprint distance uses the released ligand ECFP bits and the nearest outer-training ligand. Mahalanobis distance uses the outer-training centroid in the standardized joint ligand-RDKit, condition, and both-metal descriptor block, excluding ECFP. Ledoit--Wolf covariance estimation and preprocessing are fitted within each outer-training fold.
+
+\subsection{Full-data performance and calibration}
+
+Reference predictions use the outer-training solvent mean for BigSolDB and the outer-training metal-pair mean for the Liu extraction dataset, with the global training mean as fallback. No Liu extraction test row contains an unseen metal pair. BigSolDB primarily evaluates familiar solvents; 29 of 119,043 test occurrences across folds involve unseen solvents.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.268\linewidth}>{\raggedright\arraybackslash}p{0.279\linewidth}>{\raggedright\arraybackslash}p{0.333\linewidth}@{}}
+\caption{External full-data performance, calibration, and interval sharpness.}\label{tab:S25}\\
+\toprule
+Quantity & BigSolDB & Liu extraction \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Quantity & BigSolDB & Liu extraction \\
+\midrule
+\endhead
+Model primary RMSE & 0.876 \(\pm\) 0.071, row-wise & 0.683 \(\pm\) 0.108, pair-averaged \\
+Reference primary RMSE & 1.148 \(\pm\) 0.044 & 0.889 \(\pm\) 0.121 \\
+Model row-wise RMSE & 0.876 \(\pm\) 0.071 & 0.757 \(\pm\) 0.144 \\
+Reference row-wise RMSE & 1.148 \(\pm\) 0.044 & 1.047 \(\pm\) 0.162 \\
+Model row-wise MAE & 0.671 \(\pm\) 0.055 & --- \\
+Reference row-wise MAE & 0.901 \(\pm\) 0.027 & --- \\
+Solute-balanced RMSE & 0.840 \(\pm\) 0.059 & --- \\
+Solvent-balanced RMSE & 0.803 \(\pm\) 0.061 & --- \\
+PICP90 & 0.897 \(\pm\) 0.017 & 0.830 \(\pm\) 0.132 \\
+Mean 90\% interval width & 2.775 \(\pm\) 0.130 & 1.980 \(\pm\) 0.792 \\
+Median 90\% interval width & 2.661 \(\pm\) 0.142 & 1.719 \(\pm\) 0.594 \\
+90\% interval score & 3.694 \(\pm\) 0.344 & 3.877 \(\pm\) 0.934 \\
+Median \(\sigma_{\mathrm{total}}\) & 0.809 \(\pm\) 0.043 & 0.523 \(\pm\) 0.181 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+BigSolDB coverage is close to nominal and stable across folds. Liu extraction PICP90 ranges from 0.653 to 0.961, with substantial variation in interval width. Error ordering and interval calibration therefore exhibit different transferability.
+
+\subsection{External retention results}
+
+Within each outer-test fold, predictions were ordered by increasing criterion value. Random retention used 20 permutations per fold with seed \(20261117+f\). BigSolDB reports row-wise RMSE. Liu extraction pair-averaged RMSE equally weights metal pairs with at least three retained rows, recomputing eligibility after every retention.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.116\linewidth}>{\raggedright\arraybackslash}p{0.232\linewidth}>{\raggedright\arraybackslash}p{0.133\linewidth}>{\raggedright\arraybackslash}p{0.133\linewidth}>{\raggedright\arraybackslash}p{0.133\linewidth}>{\raggedright\arraybackslash}p{0.133\linewidth}@{}}
+\caption{External retention curves, reported as fold mean \(\pm\) SD.}\label{tab:S26}\\
+\toprule
+Dataset & Criterion & 25\% & 50\% & 75\% & 100\% \\
+\midrule
+\endfirsthead
+\multicolumn{6}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Dataset & Criterion & 25\% & 50\% & 75\% & 100\% \\
+\midrule
+\endhead
+BigSolDB & Predictive uncertainty & 0.733 \(\pm\) 0.069 & \textbf{0.755 \(\pm\) 0.090} & 0.790 \(\pm\) 0.082 & 0.876 \(\pm\) 0.071 \\
+BigSolDB & Fingerprint nearest-neighbor & 0.831 \(\pm\) 0.064 & 0.829 \(\pm\) 0.060 & 0.850 \(\pm\) 0.064 & 0.876 \(\pm\) 0.071 \\
+BigSolDB & Descriptor Mahalanobis & 0.822 \(\pm\) 0.062 & 0.831 \(\pm\) 0.067 & 0.839 \(\pm\) 0.068 & 0.876 \(\pm\) 0.071 \\
+BigSolDB & Random retention & 0.876 \(\pm\) 0.071 & 0.876 \(\pm\) 0.071 & 0.876 \(\pm\) 0.072 & 0.876 \(\pm\) 0.071 \\
+Liu extraction & Predictive uncertainty & 0.310 \(\pm\) 0.098 & \textbf{0.460 \(\pm\) 0.078} & 0.565 \(\pm\) 0.096 & 0.683 \(\pm\) 0.108 \\
+Liu extraction & Fingerprint nearest-neighbor & 0.643 \(\pm\) 0.308 & 0.634 \(\pm\) 0.209 & 0.682 \(\pm\) 0.125 & 0.683 \(\pm\) 0.108 \\
+Liu extraction & Descriptor Mahalanobis & 0.567 \(\pm\) 0.336 & 0.584 \(\pm\) 0.272 & 0.664 \(\pm\) 0.163 & 0.683 \(\pm\) 0.108 \\
+Liu extraction & Random retention & 0.633 \(\pm\) 0.092 & 0.657 \(\pm\) 0.095 & 0.675 \(\pm\) 0.105 & 0.683 \(\pm\) 0.108 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.101\linewidth}>{\raggedright\arraybackslash}p{0.202\linewidth}>{\raggedright\arraybackslash}p{0.115\linewidth}>{\raggedright\arraybackslash}p{0.231\linewidth}>{\raggedright\arraybackslash}p{0.231\linewidth}@{}}
+\caption{Balanced sensitivity metrics at 50\% retention.}\label{tab:S27}\\
+\toprule
+Dataset & Criterion & Primary RMSE & Solute- or condition-cell-balanced RMSE & Solvent- or ligand-balanced RMSE \\
+\midrule
+\endfirsthead
+\multicolumn{5}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Dataset & Criterion & Primary RMSE & Solute- or condition-cell-balanced RMSE & Solvent- or ligand-balanced RMSE \\
+\midrule
+\endhead
+BigSolDB & Predictive uncertainty & 0.755 \(\pm\) 0.090 & 0.676 \(\pm\) 0.063 & 0.731 \(\pm\) 0.060 \\
+BigSolDB & Fingerprint nearest-neighbor & 0.829 \(\pm\) 0.060 & 0.793 \(\pm\) 0.055 & 0.758 \(\pm\) 0.041 \\
+BigSolDB & Descriptor Mahalanobis & 0.831 \(\pm\) 0.067 & 0.784 \(\pm\) 0.053 & 0.781 \(\pm\) 0.067 \\
+BigSolDB & Random retention & 0.876 \(\pm\) 0.071 & 0.829 \(\pm\) 0.060 & 0.803 \(\pm\) 0.062 \\
+Liu extraction & Predictive uncertainty & 0.460 \(\pm\) 0.078 & 0.398 \(\pm\) 0.054 & 0.420 \(\pm\) 0.086 \\
+Liu extraction & Fingerprint nearest-neighbor & 0.634 \(\pm\) 0.209 & 0.536 \(\pm\) 0.189 & 0.543 \(\pm\) 0.206 \\
+Liu extraction & Descriptor Mahalanobis & 0.584 \(\pm\) 0.272 & 0.479 \(\pm\) 0.157 & 0.490 \(\pm\) 0.199 \\
+Liu extraction & Random retention & 0.657 \(\pm\) 0.095 & 0.619 \(\pm\) 0.126 & 0.593 \(\pm\) 0.150 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\subsection{Common-eligible-pair sensitivity}
+
+At 50\% Liu extraction retention, uncertainty retains 77.8 eligible pairs per fold, fingerprint and Mahalanobis distances retain all 91, and random retention retains 90.0. To remove this eligibility difference, all criteria and all random selections were intersected within each fold, yielding 57--73 common pairs.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.560\linewidth}>{\raggedright\arraybackslash}p{0.320\linewidth}@{}}
+\caption{Pair-averaged RMSE on the common eligible-pair population at 50\% retention.}\label{tab:S28}\\
+\toprule
+Criterion & RMSE \\
+\midrule
+\endfirsthead
+\multicolumn{2}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Criterion & RMSE \\
+\midrule
+\endhead
+Predictive uncertainty & \textbf{0.459 \(\pm\) 0.086} \\
+Fingerprint nearest-neighbor & 0.534 \(\pm\) 0.121 \\
+Descriptor Mahalanobis & 0.500 \(\pm\) 0.191 \\
+Random retention & 0.570 \(\pm\) 0.099 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+Uncertainty remains best on average, although Mahalanobis distance has lower common-population RMSE in one fold. The common-population analysis accompanies rather than replaces the free-population estimand in main-text Figure 3b.
+
+\subsection{Calibration interpretation}
+
+Prediction intervals are central Gaussian 90\% intervals, \(\hat y\pm1.6448536\sigma_{\mathrm{total}}\). The interval score combines width with penalties for observations outside the interval; lower is better. Table S25 therefore reports coverage together with interval width and fold variability. The external results support transfer of error ordering but not universal transfer of interval calibration.
+
+\subsection{Cluster-bootstrap inference}
+
+BigSolDB intervals resample canonical solutes within outer folds and quantify row-wise RMSE contrasts. Liu extraction intervals resample ligands within outer folds and quantify pair-averaged RMSE contrasts. Both use 2,000 replicates, fixed selected sets, and 20 fixed random selections. The original eligible-pair population is retained within each replicate, and ligand weights reweight its errors. Negative differences favor predictive uncertainty.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.160\linewidth}>{\raggedright\arraybackslash}p{0.320\linewidth}>{\raggedright\arraybackslash}p{0.114\linewidth}>{\raggedright\arraybackslash}p{0.183\linewidth}>{\raggedright\arraybackslash}p{0.103\linewidth}@{}}
+\caption{External bootstrap contrasts at 50\% retention.}\label{tab:S29}\\
+\toprule
+Dataset & Uncertainty minus comparator & Difference & 95\% CI & Pair wins \\
+\midrule
+\endfirsthead
+\multicolumn{5}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Dataset & Uncertainty minus comparator & Difference & 95\% CI & Pair wins \\
+\midrule
+\endhead
+BigSolDB & Random retention & $-$0.121 & $-$0.143 to $-$0.097 & --- \\
+BigSolDB & Fingerprint nearest-neighbor & $-$0.074 & $-$0.116 to $-$0.032 & --- \\
+BigSolDB & Descriptor Mahalanobis & $-$0.076 & $-$0.112 to $-$0.041 & --- \\
+Liu extraction & Random retention & $-$0.197 & $-$0.269 to $-$0.114 & 63.5\% \\
+Liu extraction & Fingerprint nearest-neighbor & $-$0.174 & $-$0.246 to $-$0.073 & 66.3\% \\
+Liu extraction & Descriptor Mahalanobis & $-$0.124 & $-$0.235 to $-$0.021 & 51.4\% \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+All six 50\% intervals exclude zero. The Liu extraction advantage over Mahalanobis distance is large on average but wins in only 51.4\% of eligible fold--pair units, motivating reporting both the average contrast and its chemical-population variability.
+
+\subsection{Reproducibility outputs}
+
+The code repository provides curation and training entry points, exact fold assignments, feature lists, preprocessing specifications, fixed predictions, evaluation code, and numerical summaries. It includes all 25 checkpoints for the selected primary five-member ensemble across five folds and all 50 trained external ensemble-member checkpoints: 25 for BigSolDB and 25 for the Liu extraction dataset. Primary checkpoints are supplied in a Git LFS archive, and external checkpoints are provided as portable individual files. Verification scripts recompute the reported analyses from fixed predictions and check checkpoint-derived predictions against the supplied values.
+
+\section{Group-wise applicability and acquisition across datasets}
+
+\subsection{Group-wise retention protocol}
+
+A prediction group is a species-level metal pair for stability constants, a metal pair for the Liu extraction dataset, or a solvent for BigSolDB. Groups with fewer than three held-out rows are excluded, leaving 801.6, 91.0, and 68.6 groups per fold, respectively. Retaining a group retains all of its held-out rows, and each accepted group receives equal weight.
+
+For group \(g\), arithmetic-mean and RMS predictive uncertainty are
+
+\[
+\bar\sigma_g=\frac1{n_g}\sum_{i\in g}\sigma_i,
+\qquad
+\sigma_{g,\mathrm{RMS}}=\sqrt{\frac1{n_g}\sum_{i\in g}\sigma_i^2}.
+\]
+
+Distance scores are averaged analogously. Groups are ordered by increasing score, and the lowest-risk 25\%, 50\%, 75\%, or 100\% are retained in full. Random retention averages 500 permutations per fold. Group eligibility is fixed across criteria and retention fractions.
+
+The large-error rate is the fraction of rows with \(|y_i-\hat y_i|>1\) in log-target units. For every dataset, the symmetric multiplicative error factor is \(E_{\times,i}=10^{|\hat y_i-y_i|}=\max(\hat Y_i/Y_i,Y_i/\hat Y_i)\), where \(Y_i=10^{y_i}\) is the selectivity, separation factor, or molar solubility on the original scale. A group is factor-of-two compliant when \(\operatorname{median}_{i\in g}E_{\times,i}\leq2\). At fixed retention, group compliance is the percentage of retained groups satisfying this condition. The row-wise factor-of-two error rate is instead the fraction with \(E_{\times,i}>2\), equivalently \(|y_i-\hat y_i|>\log_{10}2\). The within-group median limits the influence of individual extreme predictions; group-averaged metrics are calculated within folds and then averaged over five folds.
+
+\subsection{Fixed-retention results}
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.144\linewidth}>{\raggedright\arraybackslash}p{0.212\linewidth}>{\raggedright\arraybackslash}p{0.114\linewidth}>{\raggedright\arraybackslash}p{0.144\linewidth}>{\raggedright\arraybackslash}p{0.121\linewidth}>{\raggedright\arraybackslash}p{0.144\linewidth}@{}}
+\caption{Group-wise retention at 50\%. Parentheses give fold SD for RMSE; error rates are percentages.}\label{tab:S30}\\
+\toprule
+Dataset & Criterion & Groups per fold & Group-averaged RMSE & Large-error rate & Factor-of-two error \\
+\midrule
+\endfirsthead
+\multicolumn{6}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Dataset & Criterion & Groups per fold & Group-averaged RMSE & Large-error rate & Factor-of-two error \\
+\midrule
+\endhead
+Stability constants & Mean uncertainty & 400.6 & \textbf{1.318 (0.102)} & \textbf{32.3} & \textbf{66.0} \\
+Stability constants & RMS uncertainty & 400.6 & 1.460 (0.220) & 36.6 & 70.2 \\
+Stability constants & Fingerprint nearest-neighbor & 400.6 & 2.132 (0.328) & 50.1 & 79.6 \\
+Stability constants & Mahalanobis distance & 400.6 & 2.013 (0.248) & 47.5 & 77.8 \\
+Stability constants & Random retention & 400.6 & 2.078 (0.129) & 48.4 & 77.0 \\
+Liu extraction & Mean uncertainty & 45.0 & \textbf{0.480 (0.129)} & \textbf{5.9} & \textbf{39.8} \\
+Liu extraction & RMS uncertainty & 45.0 & 0.482 (0.128) & 6.1 & 39.8 \\
+Liu extraction & Fingerprint nearest-neighbor & 45.0 & 0.644 (0.134) & 12.0 & 48.8 \\
+Liu extraction & Mahalanobis distance & 45.0 & 0.688 (0.137) & 13.9 & 51.3 \\
+Liu extraction & Random retention & 45.0 & 0.681 (0.106) & 14.3 & 52.6 \\
+BigSolDB & Mean uncertainty & 34.0 & 0.765 (0.058) & \textbf{19.6} & 71.0 \\
+BigSolDB & RMS uncertainty & 34.0 & \textbf{0.764 (0.057)} & \textbf{19.5} & 71.0 \\
+BigSolDB & Fingerprint nearest-neighbor & 34.0 & 0.796 (0.058) & 21.8 & 71.7 \\
+BigSolDB & Mahalanobis distance & 34.0 & 0.803 (0.077) & 20.6 & \textbf{70.1} \\
+BigSolDB & Random retention & 34.0 & 0.803 (0.060) & 21.7 & 71.6 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+For BigSolDB, factor-of-two errors remain frequent for every criterion (70.1--71.7\%). Mean-uncertainty retention gives little reduction relative to random retention, consistent with the modest RMSE improvement.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.270\linewidth}>{\raggedright\arraybackslash}p{0.156\linewidth}>{\raggedright\arraybackslash}p{0.114\linewidth}>{\raggedright\arraybackslash}p{0.114\linewidth}>{\raggedright\arraybackslash}p{0.114\linewidth}>{\raggedright\arraybackslash}p{0.114\linewidth}@{}}
+\caption{Group-averaged RMSE across the retention grid for both uncertainty aggregations.}\label{tab:S31}\\
+\toprule
+Dataset & Aggregation & 25\% & 50\% & 75\% & 100\% \\
+\midrule
+\endfirsthead
+\multicolumn{6}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Dataset & Aggregation & 25\% & 50\% & 75\% & 100\% \\
+\midrule
+\endhead
+Stability constants & Mean & 0.933 & \textbf{1.318} & 1.630 & 2.078 \\
+Stability constants & RMS & 1.035 & 1.460 & 1.728 & 2.078 \\
+Liu extraction & Mean & 0.383 & \textbf{0.480} & 0.568 & 0.683 \\
+Liu extraction & RMS & 0.388 & 0.482 & 0.583 & 0.683 \\
+BigSolDB & Mean & 0.746 & 0.765 & 0.767 & 0.803 \\
+BigSolDB & RMS & 0.740 & \textbf{0.764} & 0.767 & 0.803 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+RMS aggregation slightly improves BigSolDB, has little effect on Liu extraction, and is less effective for stability constants. Arithmetic-mean aggregation is used uniformly in the main-text comparison.
+
+\subsection{Group diagnostics and molecular-entity bootstrap inference}
+
+Diagnostics relate RMS uncertainty to group RMSE, absolute group bias \(|\bar{\hat y}-\bar y|\), and centered RMSE after subtracting the group mean residual. Bias contribution is the mean of \(\mathrm{bias}_g^2/\mathrm{RMSE}_g^2\). Within-group uncertainty heterogeneity is the mean ratio of within-group \(\sigma\) SD to group RMS \(\sigma\).
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.213\linewidth}>{\raggedright\arraybackslash}p{0.133\linewidth}>{\raggedright\arraybackslash}p{0.133\linewidth}>{\raggedright\arraybackslash}p{0.113\linewidth}>{\raggedright\arraybackslash}p{0.160\linewidth}@{}}
+\caption{Fold-mean group diagnostics.}\label{tab:S32}\\
+\toprule
+Dataset & Spearman \(\rho\), RMS \(\sigma\) versus RMSE & Versus absolute bias & Versus centered RMSE & Bias\(^2\)/RMSE\(^2\) & Within-group \(\sigma\) SD/RMS \\
+\midrule
+\endfirsthead
+\multicolumn{6}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Dataset & Spearman \(\rho\), RMS \(\sigma\) versus RMSE & Versus absolute bias & Versus centered RMSE & Bias\(^2\)/RMSE\(^2\) & Within-group \(\sigma\) SD/RMS \\
+\midrule
+\endhead
+Stability constants & 0.573 (0.161) & 0.419 & 0.521 & 0.218 & 0.391 \\
+Liu extraction & 0.719 (0.182) & 0.117 & 0.773 & 0.179 & 0.307 \\
+BigSolDB & 0.303 (0.074) & 0.123 & 0.211 & 0.193 & 0.099 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+BigSolDB has both a weaker between-group uncertainty--error association and low within-group uncertainty heterogeneity. This accounts for the small difference between arithmetic-mean and RMS aggregation and the smaller group-wise benefit.
+
+At 50\% retention, 2,000 fold-stratified bootstraps resample molecular entities with replacement within each fold: ligands for stability constants and Liu extraction, and solutes for BigSolDB. Group eligibility, group scores, rankings, retained halves, and evaluation metrics are recomputed in every replicate, and random retained halves are redrawn. Intervals are percentile 95\% intervals for mean uncertainty minus comparator. Negative RMSE differences and positive compliance differences favor predictive uncertainty.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.188\linewidth}>{\raggedright\arraybackslash}p{0.138\linewidth}>{\raggedright\arraybackslash}p{0.277\linewidth}>{\raggedright\arraybackslash}p{0.099\linewidth}>{\raggedright\arraybackslash}p{0.178\linewidth}@{}}
+\caption{Molecular-entity bootstrap contrasts at 50\% retention. RMSE differences are in log-target units; compliance differences are in percentage points (pp).}\label{tab:S33}\\
+\toprule
+Dataset & Endpoint & Comparator & Difference & 95\% CI \\
+\midrule
+\endfirsthead
+\multicolumn{5}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Dataset & Endpoint & Comparator & Difference & 95\% CI \\
+\midrule
+\endhead
+Stability constants & RMSE & Random retention & $-$0.760 & $-$0.817 to $-$0.607 \\
+Stability constants & RMSE & Fingerprint nearest-neighbor & $-$0.814 & $-$1.006 to $-$0.614 \\
+Stability constants & RMSE & Mahalanobis distance & $-$0.695 & $-$0.810 to $-$0.462 \\
+Stability constants & Compliance, pp & Random retention & +11.75 & +8.78 to +15.26 \\
+Stability constants & Compliance, pp & Fingerprint nearest-neighbor & +16.37 & +11.00 to +21.78 \\
+Stability constants & Compliance, pp & Mahalanobis distance & +13.94 & +8.13 to +17.96 \\
+Liu extraction & RMSE & Random retention & $-$0.202 & $-$0.293 to $-$0.139 \\
+Liu extraction & RMSE & Fingerprint nearest-neighbor & $-$0.164 & $-$0.272 to $-$0.124 \\
+Liu extraction & RMSE & Mahalanobis distance & $-$0.208 & $-$0.291 to $-$0.131 \\
+Liu extraction & Compliance, pp & Random retention & +24.40 & +13.33 to +28.00 \\
+Liu extraction & Compliance, pp & Fingerprint nearest-neighbor & +16.89 & +8.44 to +24.01 \\
+Liu extraction & Compliance, pp & Mahalanobis distance & +23.56 & +9.78 to +25.33 \\
+BigSolDB & RMSE & Random retention & $-$0.0385 & $-$0.0892 to $-$0.0103 \\
+BigSolDB & RMSE & Fingerprint nearest-neighbor & $-$0.0313 & $-$0.0826 to $-$0.0024 \\
+BigSolDB & RMSE & Mahalanobis distance & $-$0.0384 & $-$0.0824 to $-$0.0178 \\
+BigSolDB & Compliance, pp & Random retention & $-$1.96 & $-$3.75 to +4.98 \\
+BigSolDB & Compliance, pp & Fingerprint nearest-neighbor & $-$3.53 & $-$4.95 to +4.34 \\
+BigSolDB & Compliance, pp & Mahalanobis distance & +2.94 & +0.68 to +8.42 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+All nine RMSE intervals exclude zero. The six compliance intervals for the separation datasets also exclude zero and favor uncertainty. For BigSolDB, the compliance intervals against random and fingerprint retention include zero; the contrast against Mahalanobis distance favors uncertainty. These results support compliance enrichment for the separation datasets but not a general compliance benefit for solubility.
+
+\subsection{Error-constrained coverage and tolerance sensitivity}
+
+For each ordered group list, cumulative group-averaged error is calculated after every accepted group. The retrospective oracle-prefix coverage is the largest prefix whose cumulative error meets the tolerance on the same held-out fold; it is zero if the first accepted group already fails. This descriptive analysis uses test-fold outcomes to identify the best possible prefix and therefore differs from the cross-fitted operating points below. Values are percentages of all eligible groups, with fold SD in parentheses.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.259\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.242\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}@{}}
+\caption{Retrospective oracle-prefix group coverage (\%) under absolute-RMSE tolerances.}\label{tab:S34}\\
+\toprule
+Dataset and endpoint & Mean \(\sigma\) & RMS \(\sigma\) & Fingerprint nearest-neighbor & Mahalanobis & Random \\
+\midrule
+\endfirsthead
+\multicolumn{6}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Dataset and endpoint & Mean \(\sigma\) & RMS \(\sigma\) & Fingerprint nearest-neighbor & Mahalanobis & Random \\
+\midrule
+\endhead
+Stability constants, RMSE \(\leq0.5\) & 11.4 (5.3) & 9.9 (6.0) & 0.0 (0.0) & 0.0 (0.0) & 0.0 (0.0) \\
+Stability constants, RMSE \(\leq1.0\) & 26.9 (9.2) & 23.3 (7.8) & 0.0 (0.0) & 0.0 (0.1) & 0.1 (0.0) \\
+Stability constants, RMSE \(\leq1.5\) & \textbf{64.2 (8.3)} & 56.8 (15.5) & 0.3 (0.5) & 0.8 (1.6) & 0.5 (0.2) \\
+Liu extraction, RMSE \(\leq0.5\) & \textbf{53.8 (36.3)} & 53.8 (36.3) & 19.6 (26.1) & 8.4 (14.8) & 6.2 (8.9) \\
+Liu extraction, RMSE \(\leq1.0\) & 100.0 (0.0) & 100.0 (0.0) & 100.0 (0.0) & 100.0 (0.0) & 100.0 (0.0) \\
+Liu extraction, RMSE \(\leq1.5\) & 100.0 (0.0) & 100.0 (0.0) & 100.0 (0.0) & 100.0 (0.0) & 100.0 (0.0) \\
+BigSolDB, RMSE \(\leq0.5\) & 0.0 (0.0) & 0.0 (0.0) & \textbf{1.2 (2.6)} & 0.3 (0.6) & 0.3 (0.3) \\
+BigSolDB, RMSE \(\leq1.0\) & 100.0 (0.0) & 100.0 (0.0) & 100.0 (0.0) & 100.0 (0.0) & 100.0 (0.0) \\
+BigSolDB, RMSE \(\leq1.5\) & 100.0 (0.0) & 100.0 (0.0) & 100.0 (0.0) & 100.0 (0.0) & 100.0 (0.0) \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+The BigSolDB result qualifies rather than contradicts the fixed-retention finding. Predictive uncertainty lowers average group-averaged RMSE, but its strict RMSE \(\leq0.5\) prefix fails at the first group. At RMSE \(\leq1.0\), all methods retain every group. Neither observation identifies a distinct, exceptionally accurate solvent subset.
+
+For calibrated coverage, each outer fold is withheld in turn. Deterministic criteria select the largest safest-first rank fraction on a 0.01--1.00 grid whose fold-equal mean calibration error on the other four folds meets the tolerance. Random retention uses the same rule, averaging 200 permutations per calibration fold. The selected fraction is then applied to the untouched fold; random test evaluation uses 500 permutations. Coverage and realized error are summarized over the five test folds. Empty retentions have zero coverage and undefined realized error.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.247\linewidth}>{\raggedright\arraybackslash}p{0.230\linewidth}>{\raggedright\arraybackslash}p{0.099\linewidth}>{\raggedright\arraybackslash}p{0.115\linewidth}>{\raggedright\arraybackslash}p{0.189\linewidth}@{}}
+\caption{Cross-fitted coverage and realized error at the main-text operating tolerances. Coverage and realized error are fold means with SD in parentheses; pass counts include all five folds.}\label{tab:S35}\\
+\toprule
+Dataset and endpoint & Criterion & Coverage (\%) & Realized error & Folds meeting tolerance \\
+\midrule
+\endfirsthead
+\multicolumn{5}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Dataset and endpoint & Criterion & Coverage (\%) & Realized error & Folds meeting tolerance \\
+\midrule
+\endhead
+Stability constants, RMSE \(\leq1.5\) & Mean uncertainty & 63.1 (2.1) & 1.495 (0.127) & 2/5 \\
+ & RMS uncertainty & 53.1 (4.8) & 1.495 (0.275) & 3/5 \\
+ & Fingerprint nearest-neighbor & 0.0 (0.0) & --- & 0/5 \\
+ & Mahalanobis distance & 0.0 (0.0) & --- & 0/5 \\
+ & Random retention & 0.0 (0.0) & --- & 0/5 \\
+Liu extraction, RMSE \(\leq0.5\) & Mean uncertainty & 54.9 (9.0) & 0.497 (0.160) & 3/5 \\
+ & RMS uncertainty & 54.1 (8.3) & 0.511 (0.179) & 3/5 \\
+ & Fingerprint nearest-neighbor & 0.9 (1.4) & 0.784 (0.152) & 0/5 \\
+ & Mahalanobis distance & 4.6 (4.2) & 0.588 (0.115) & 0/5 \\
+ & Random retention & 0.0 (0.0) & --- & 0/5 \\
+BigSolDB, RMSE \(\leq0.5\) & Mean uncertainty & 0.0 (0.0) & --- & 0/5 \\
+ & RMS uncertainty & 0.0 (0.0) & --- & 0/5 \\
+ & Fingerprint nearest-neighbor & 0.0 (0.0) & --- & 0/5 \\
+ & Mahalanobis distance & 0.0 (0.0) & --- & 0/5 \\
+ & Random retention & 0.0 (0.0) & --- & 0/5 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.204\linewidth}>{\raggedright\arraybackslash}p{0.150\linewidth}>{\raggedright\arraybackslash}p{0.129\linewidth}>{\raggedright\arraybackslash}p{0.150\linewidth}>{\raggedright\arraybackslash}p{0.247\linewidth}@{}}
+\caption{Cross-fitted tolerance sensitivity for mean-uncertainty retention. Coverage and realized error are fold means with SD in parentheses. The tolerances are illustrative operating points rather than universally transferable thresholds.}\label{tab:S36}\\
+\toprule
+Dataset & RMSE tolerance & Coverage (\%) & Realized error & Folds meeting tolerance \\
+\midrule
+\endfirsthead
+\multicolumn{5}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Dataset & RMSE tolerance & Coverage (\%) & Realized error & Folds meeting tolerance \\
+\midrule
+\endhead
+Stability constants & \(\leq0.5\) & 7.5 (3.6) & 0.526 (0.308) & 3/5 \\
+Stability constants & \(\leq1.0\) & 27.4 (2.1) & 0.976 (0.203) & 3/5 \\
+Stability constants & \(\leq1.5\) & 63.1 (2.1) & 1.495 (0.127) & 2/5 \\
+Liu extraction & \(\leq0.5\) & 54.9 (9.0) & 0.497 (0.160) & 3/5 \\
+Liu extraction & \(\leq1.0\) & 100.0 (0.0) & 0.683 (0.108) & 5/5 \\
+Liu extraction & \(\leq1.5\) & 100.0 (0.0) & 0.683 (0.108) & 5/5 \\
+BigSolDB & \(\leq0.5\) & 0.0 (0.0) & --- & 0/5 \\
+BigSolDB & \(\leq1.0\) & 100.0 (0.0) & 0.803 (0.061) & 5/5 \\
+BigSolDB & \(\leq1.5\) & 100.0 (0.0) & 0.803 (0.061) & 5/5 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+Coverage and fold pass counts need not vary monotonically with tolerance because each tolerance induces a separately cross-fitted rank fraction. In particular, a larger accepted fraction can increase mean realized error and reduce the number of folds that meet a strict tolerance.
+
+\subsection{Factor-of-two group compliance}
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.220\linewidth}>{\raggedright\arraybackslash}p{0.324\linewidth}>{\raggedright\arraybackslash}p{0.336\linewidth}@{}}
+\caption{Factor-of-two-compliant retained groups at 50\% retention. Values are percentages of retained groups with median \(E_\times\leq2\), reported as fold means with SD in parentheses. Random retention averages 500 permutations per fold.}\label{tab:S37}\\
+\toprule
+Dataset & Criterion & Compliant retained groups (\%) \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Dataset & Criterion & Compliant retained groups (\%) \\
+\midrule
+\endhead
+Stability constants & Mean uncertainty & \textbf{25.2 (3.6)} \\
+ & RMS uncertainty & 19.4 (8.5) \\
+ & Fingerprint nearest-neighbor & 8.8 (7.0) \\
+ & Mahalanobis distance & 11.2 (5.8) \\
+ & Random retention & 13.4 (2.0) \\
+Liu extraction & Mean uncertainty & \textbf{64.0 (12.3)} \\
+ & RMS uncertainty & 63.1 (12.7) \\
+ & Fingerprint nearest-neighbor & 47.1 (9.9) \\
+ & Mahalanobis distance & 40.4 (2.9) \\
+ & Random retention & 39.6 (9.3) \\
+BigSolDB & Mean uncertainty & 5.9 (3.6) \\
+ & RMS uncertainty & 5.9 (3.6) \\
+ & Fingerprint nearest-neighbor & \textbf{9.4 (4.8)} \\
+ & Mahalanobis distance & 2.9 (2.1) \\
+ & Random retention & 7.8 (4.2) \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+Uncertainty gives the highest factor-of-two group compliance for stability constants and Liu extraction, exceeding random retention by 11.8 and 24.4 percentage points, respectively; the molecular-entity intervals in Table S33 support both enrichments. For BigSolDB, the compliant fraction is small for every criterion, and the intervals against random and fingerprint retention include zero. No compliance enrichment over random or fingerprint retention is therefore claimed for solubility.
+
+\subsection{Auxiliary analysis: external candidate acquisition}
+
+External acquisition follows S1.8 with candidates aggregated within each prediction group. For the Liu extraction dataset, a candidate is a unique ligand within a fold and metal pair. For BigSolDB, it is a unique solute within a fold and solvent. Conditions are aggregated using the median observed target, mean prediction, and law-of-total-variance predictive standard deviation.
+
+Liu extraction objectives are \(\log_{10}\alpha_{X/Y}>1\) and \(|\log_{10}\alpha_{X/Y}|<1\). BigSolDB objectives are median \(\log S>-2\) and \(\log S>-1\). Eligible groups contain more than one observed event. Random acquisition uses 200 permutations. Paired margin-minus-predicted-value contrasts use 5,000 group-stratified bootstrap replications within folds.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.260\linewidth}>{\raggedright\arraybackslash}p{0.235\linewidth}>{\raggedright\arraybackslash}p{0.186\linewidth}>{\raggedright\arraybackslash}p{0.099\linewidth}>{\raggedright\arraybackslash}p{0.099\linewidth}@{}}
+\caption{External acquisition at \(k=5\).}\label{tab:S38}\\
+\toprule
+Dataset and objective & Rule & Event precision & Any hit & Regret \\
+\midrule
+\endfirsthead
+\multicolumn{5}{l}{\emph{Table \thetable\ continued}}\\
+\toprule
+Dataset and objective & Rule & Event precision & Any hit & Regret \\
+\midrule
+\endhead
+BigSolDB, \(\log S>-2\) & Random & 0.818 & 0.996 & 0.584 \\
+ & Predicted value & 0.956 & 1.000 & \textbf{0.119} \\
+ & Lower bound, \(1\sigma\) & 0.954 & 1.000 & 0.133 \\
+ & Lower bound, \(2\sigma\) & 0.953 & 1.000 & 0.159 \\
+ & Lower bound, \(3\sigma\) & 0.946 & 1.000 & 0.251 \\
+ & Standardized margin & \textbf{0.957} & 1.000 & 0.170 \\
+BigSolDB, \(\log S>-1\) & Random & 0.559 & 0.964 & 0.592 \\
+ & Predicted value & \textbf{0.840} & 1.000 & \textbf{0.121} \\
+ & Lower bound, \(1\sigma\) & 0.836 & 1.000 & 0.131 \\
+ & Lower bound, \(2\sigma\) & 0.828 & 0.996 & 0.158 \\
+ & Lower bound, \(3\sigma\) & 0.800 & 0.996 & 0.251 \\
+ & Standardized margin & 0.836 & 1.000 & 0.122 \\
+Liu extraction, \(\log_{10}\alpha_{X/Y}>1\) & Random & 0.325 & 0.860 & 0.519 \\
+ & Predicted value & \textbf{0.593} & 1.000 & \textbf{0.015} \\
+ & Lower bound, \(1\sigma\) & 0.577 & 0.997 & 0.028 \\
+ & Lower bound, \(2\sigma\) & 0.507 & 0.949 & 0.203 \\
+ & Lower bound, \(3\sigma\) & 0.438 & 0.811 & 0.449 \\
+ & Standardized margin & 0.585 & 1.000 & 0.026 \\
+Liu extraction, \(\lvert\log_{10}\alpha_{X/Y}\rvert<1\) & Random & 0.778 & 0.993 & 0.063 \\
+ & Predicted value & \textbf{0.903} & 1.000 & \textbf{0.020} \\
+ & Lower bound, \(1\sigma\) & 0.895 & 1.000 & 0.025 \\
+ & Lower bound, \(2\sigma\) & 0.899 & 1.000 & 0.026 \\
+ & Lower bound, \(3\sigma\) & 0.899 & 1.000 & 0.029 \\
+ & Standardized margin & 0.902 & 1.000 & 0.023 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+Predicted value supplies most of the external acquisition signal. Standardized-margin event precision changes relative to predicted value by +0.001 (95\% CI, $-$0.004 to 0.006) and $-$0.004 ($-$0.010 to 0.002) for the two BigSolDB thresholds, and by $-$0.009 ($-$0.015 to $-$0.003) and $-$0.0004 ($-$0.006 to 0.005) for the two Liu extraction objectives. Margin ranking increases regret for BigSolDB \(\log S>-2\) and high-separation Liu extraction. These results distinguish candidate acquisition from applicability assessment and experimental prioritization.
+
+\subsection{Numerical outputs}
+
+The results package contains group scores, fixed-retention fold and summary tables, factor-of-two group enrichment, retrospective and cross-fitted absolute-error coverage tables, tolerance-sensitivity summaries, group diagnostics, molecular-entity bootstrap contrasts, external-acquisition metrics, and protocol specifications. These outputs are the numerical sources for main-text Figure 5 and Tables 1 and 2, and for Supporting Tables S29--S38.
+\end{document}

@@ -11,27 +11,27 @@
     {
       "check": "artifact_ad_hoc_selectivity_fold_metrics.csv",
       "pass": true,
-      "detail": "C:\\Users\\IVan\\Desktop\\BNN Extraction\\results\\downstream_cv\\ad_hoc_selectivity\\ad_hoc_selectivity_fold_metrics.csv"
+      "detail": "results\\downstream_cv\\ad_hoc_selectivity\\ad_hoc_selectivity_fold_metrics.csv"
     },
     {
       "check": "artifact_ad_hoc_selectivity_summary.csv",
       "pass": true,
-      "detail": "C:\\Users\\IVan\\Desktop\\BNN Extraction\\results\\downstream_cv\\ad_hoc_selectivity\\ad_hoc_selectivity_summary.csv"
+      "detail": "results\\downstream_cv\\ad_hoc_selectivity\\ad_hoc_selectivity_summary.csv"
     },
     {
       "check": "artifact_ad_hoc_selectivity_comparison.csv",
       "pass": true,
-      "detail": "C:\\Users\\IVan\\Desktop\\BNN Extraction\\results\\downstream_cv\\ad_hoc_selectivity\\ad_hoc_selectivity_comparison.csv"
+      "detail": "results\\downstream_cv\\ad_hoc_selectivity\\ad_hoc_selectivity_comparison.csv"
     },
     {
       "check": "artifact_ad_hoc_validation.json",
       "pass": true,
-      "detail": "C:\\Users\\IVan\\Desktop\\BNN Extraction\\results\\downstream_cv\\ad_hoc_selectivity\\ad_hoc_validation.json"
+      "detail": "results\\downstream_cv\\ad_hoc_selectivity\\ad_hoc_validation.json"
     },
     {
       "check": "artifact_ad_hoc_spec_snapshot.json",
       "pass": true,
-      "detail": "C:\\Users\\IVan\\Desktop\\BNN Extraction\\results\\downstream_cv\\ad_hoc_selectivity\\ad_hoc_spec_snapshot.json"
+      "detail": "results\\downstream_cv\\ad_hoc_selectivity\\ad_hoc_spec_snapshot.json"
     },
     {
       "check": "validation_pass_flag",
@@ -111,12 +111,12 @@
     {
       "check": "figure_source_exists",
       "pass": true,
-      "detail": "C:\\Users\\IVan\\Desktop\\BNN Extraction\\manuscripts\\final\\figures\\data\\figS18_direct_vs_ad_hoc_selectivity.csv"
+      "detail": "manuscripts\\final\\figures\\data\\figS18_direct_vs_ad_hoc_selectivity.csv"
     },
     {
       "check": "figure_png_exists",
       "pass": true,
-      "detail": "C:\\Users\\IVan\\Desktop\\BNN Extraction\\manuscripts\\final\\figures\\figS18_direct_vs_ad_hoc_selectivity.png"
+      "detail": "manuscripts\\final\\figures\\figS18_direct_vs_ad_hoc_selectivity.png"
     }
   ]
 }

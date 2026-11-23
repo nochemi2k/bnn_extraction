@@ -1,0 +1,18 @@
+{
+  "status": "complete",
+  "source": "saved held-out predictions only; no retraining or feature recomputation",
+  "bootstrap_replicates": 2000,
+  "seed": 20261123,
+  "cluster_unit": {
+    "primary": "ligand",
+    "lanthanide": "ligand",
+    "bigsoldb": "solute"
+  },
+  "procedure": "Resample molecular entities independently within each outer fold; carry all associated rows; recompute group eligibility (at least three resampled rows), group scores, rankings, and retained halves; retain complete groups; average equally over retained groups and then over five folds.",
+  "random_retention": "One independently redrawn random retained half per fold and bootstrap replicate; observed random values use the established 500-permutation summaries.",
+  "metrics": [
+    "task_equal_rmse",
+    "factor_two_compliance_pct"
+  ],
+  "interval": "Percentile 95% interval for fold-mean uncertainty-minus-comparator contrast"
+}

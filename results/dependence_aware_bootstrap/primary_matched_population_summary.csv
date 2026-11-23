@@ -1,0 +1,7 @@
+dataset,population,criterion,rmse,rmse_fold_sd,n_common_pairs_mean
+primary,matched,uncertainty,0.7197157643374115,0.09368655948956692,296.4
+primary,matched,euclidean,0.8444287620819043,0.10210154654492479,296.4
+primary,matched,mahalanobis,1.0464635439881949,0.10184859472319986,296.4
+primary,matched,fingerprint_median,1.1282292453882379,0.1419905695847251,296.4
+primary,matched,fingerprint_nn,1.2511388428454466,0.12727882529718837,296.4
+primary,matched,random,1.2445787780278028,0.073168700326705,296.4

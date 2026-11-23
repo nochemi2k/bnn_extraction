@@ -1,27 +1,46 @@
 cff-version: 1.2.0
-message: If you use this repository, please cite the manuscript.
-title: "Applicability domains as testable claims: predictive uncertainty against molecular similarity for metal–ligand selectivity"
+message: If you use this repository, please cite the manuscript and the appropriate dataset sources.
+title: "Reliability-Driven Applicability Domains for Context-Dependent Chemical Prediction"
 authors:
-  - family-names: TBD
-    given-names: TBD
-type: article
-license: TBD
+  - family-names: Zlobin
+    given-names: Ivan
+  - family-names: Bespalov
+    given-names: Ivan
+  - family-names: Schneider
+    given-names: Mark
+  - family-names: Shandybo
+    given-names: Maksim
+  - family-names: Rekut
+    given-names: Nikolai
+  - family-names: Pavlov
+    given-names: Alexander
+type: software
+license: MIT
 repository-code: "https://github.com/nochemi2k/bnn_extraction"
+year: 2026
 abstract: >
-  An applicability domain is usually drawn as a region of resemblance to the
-  training set, computed from the molecule alone, and the same notion decides how
-  benchmarks are split. This work recasts it as a testable claim: a criterion earns
-  standing only when the predictions it calls safe prove more accurate than an
-  equally sized random selection, judged on a population the criterion did not
-  itself choose. Applied to metal-ligand selectivity under ligand-disjoint
-  validation, the standard similarity criteria fail that test while the model's own
-  predictive uncertainty passes it, cutting held-out error by two thirds at half
-  retention and raising the yield of a one-ligand experiment from 64% to 83%.
+  Code, trained model weights, fixed predictions, exact splits, and reference
+  outputs for an empirical evaluation of applicability criteria and predictive
+  uncertainty in context-dependent chemical prediction. The study covers
+  metal–ligand stability and selectivity, lanthanide separation factors, and
+  aqueous solubility, with both individual-prediction and group-level decisions.
 preferred-citation:
   type: article
-  title: "Applicability domains as testable claims: predictive uncertainty against molecular similarity for metal–ligand selectivity"
+  title: "Reliability-Driven Applicability Domains for Context-Dependent Chemical Prediction"
   authors:
-    - family-names: TBD
-      given-names: TBD
+    - family-names: Zlobin
+      given-names: Ivan
+    - family-names: Bespalov
+      given-names: Ivan
+    - family-names: Schneider
+      given-names: Mark
+    - family-names: Shandybo
+      given-names: Maksim
+    - family-names: Rekut
+      given-names: Nikolai
+    - family-names: Pavlov
+      given-names: Alexander
   year: 2026
-  notes: Citation placeholder pending journal assignment.
+  doi: "10.26434/chemrxiv.15010241/v1"
+  url: "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15010241/v1"
+  notes: "The DOI identifies ChemRxiv v1; the repository contains subsequent revisions and additional validation."

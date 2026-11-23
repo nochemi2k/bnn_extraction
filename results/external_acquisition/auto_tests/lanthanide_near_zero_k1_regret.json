@@ -1,0 +1,31 @@
+{
+  "test": "Wilcoxon 符号秩检验（非参数配对检验）",
+  "test_id": "wilcoxon",
+  "statistic": 17034.5,
+  "p_value": 0.793324,
+  "effect_size": {
+    "r": 0.6716
+  },
+  "stats": {
+    "standardized_margin": {
+      "n": 455,
+      "median": 0.2156
+    },
+    "predicted_value": {
+      "n": 455,
+      "median": 0.1839
+    }
+  },
+  "normality_check": "Shapiro-Wilk W = 0.7646, p = 5.286e-25（数据不服从正态分布）",
+  "selection_reason": [
+    "配对差值不服从正态分布 → 选择 Wilcoxon 符号秩检验"
+  ],
+  "alpha": 0.05,
+  "interpretation": [
+    "检验方法：Wilcoxon 符号秩检验（非参数配对检验）",
+    "显著性水平：α = 0.05",
+    "结论：p = 0.7933 ≥ 0.05，未发现统计学显著差异/关联。",
+    "效应量：|r| = 0.6716（大效应量）",
+    "通俗解读：配对数据之间没有显著差异。"
+  ]
+}

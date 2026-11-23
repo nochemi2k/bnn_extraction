@@ -1,0 +1,4 @@
+dataset,population,first,comparator,difference_first_minus_comparator,ci95_low,ci95_high,pair_win_fraction,n_paired_fold_pair_units,cluster,n_bootstrap_requested,n_bootstrap_valid,n_bootstrap_rejected
+lanthanide,free,uncertainty,random,-0.1966233193941016,-0.2694261273752447,-0.11396737924555264,0.6349614395886889,389,ligand_id,2000,2000,0
+lanthanide,free,uncertainty,tanimoto,-0.1740294159973069,-0.24630039448909372,-0.07324575196367798,0.6632390745501285,389,ligand_id,2000,1996,4
+lanthanide,free,uncertainty,mahalanobis,-0.1240401474201891,-0.23539392864601288,-0.020880545250819123,0.5141388174807198,389,ligand_id,2000,2000,0

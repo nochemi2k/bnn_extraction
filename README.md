@@ -1,142 +1,154 @@
-# Applicability Domains as Empirical Claims
-
-## Testing Similarity and Uncertainty Against Prediction Error
+# Reliability-Driven Applicability Domains for Context-Dependent Chemical Prediction
 
 **Ivan Zlobin, Ivan Bespalov, Mark Schneider, Maksim Shandybo, Nikolai Rekut, and Alexander Pavlov**
 
-This repository accompanies the manuscript *Applicability Domains as Empirical Claims: Testing Similarity and Uncertainty Against Prediction Error*. It provides the models, data-processing protocols, held-out evaluations, trained external-model weights, fixed predictions, and reference outputs needed to examine and reproduce the study.
-
-### Preprint and current version
-
-The original preprint is available as [ChemRxiv v1](https://chemrxiv.org/doi/full/10.26434/chemrxiv.15010241/v1).
-
-**The current repository contains improvements made for the resubmission and therefore extends the v1 preprint.** In particular, it adds focused experimental validation on solute-disjoint BigSolDB solubility and ligand-disjoint lanthanide log-separation-factor prediction, together with all 50 external ensemble-member checkpoints, exact splits, fixed predictions, and independent reproduction checks. The revised study also clarifies the empirical risk-ordering criterion, the eligibility-varying mean-of-pairs baseline, and the scope of the prospective-style ligand-selection replay.
+This repository accompanies the revised manuscript *Reliability-Driven Applicability Domains for Context-Dependent Chemical Prediction*. It provides the analysis code, exact data splits, fixed predictions, trained model weights, reference outputs, and LaTeX sources needed to examine and reproduce the study.
 
 ## Study overview
 
-An applicability domain is commonly defined by resemblance to a training set. This study instead treats an applicability criterion as a testable claim about prediction error: predictions ranked as safer should have lower held-out error than an equally sized random subset.
+An applicability criterion is useful only if the predictions it designates as reliable are actually more accurate on held-out data. This study evaluates that requirement empirically for context-dependent chemical prediction, comparing model-derived predictive uncertainty with molecular-similarity, feature-distance, training-support, and random-retention controls.
 
-The primary analysis compares 23 similarity-, distance-, support-, and uncertainty-based criteria using a fixed direct-selectivity model and five ligand-disjoint folds. Focused external case studies examine whether the resulting risk ordering transfers to two independently published, context-dependent experimental datasets. A prospective-style replay then tests how predictions and uncertainties can be combined to select ligands for a specified selectivity objective.
+Three datasets are examined:
 
-**Primary model:** `DS2_RDKIT_MLPENS5_HETERO`, a five-member heteroscedastic MLP ensemble using RDKit descriptors and Monte-Carlo dropout at inference. The model was selected by the prespecified protocol and fixed before the applicability-criterion analysis.
+1. metal–ligand stability constants and derived selectivity under ligand-disjoint validation;
+2. lanthanide separation factors from the Liu extraction dataset under ligand-disjoint validation;
+3. BigSolDB aqueous solubility under solute-disjoint validation.
 
-**Primary validation:** five-fold ligand-disjoint `GroupKFold`. Reported fold summaries use the sample standard deviation (`ddof=1`).
+The evaluation covers both individual predictions and chemically meaningful decision groups: metal pairs, extraction metal pairs, and solvents. It also includes a fixed-data candidate-acquisition replay. This replay evaluates prioritization within held-out experimental records; it is not a prospective laboratory experiment.
+
+The central finding is that predictive uncertainty provides a portable reliability signal across all three studies without dataset-specific architectural tuning of the two external models. Similarity and feature-distance criteria can be informative, but their usefulness is dataset- and decision-dependent and should be established empirically rather than assumed.
+
+## Preprint and revised version
+
+The original preprint is available as [ChemRxiv v1](https://chemrxiv.org/doi/full/10.26434/chemrxiv.15010241/v1).
+
+**This repository and the accompanying LaTeX sources contain substantial subsequent revisions.** Relative to v1, they add the BigSolDB and Liu extraction case studies, row- and group-level decision analyses, dependence-aware statistical comparisons, revised error criteria, and the complete external-model reproduction package. The ChemRxiv DOI therefore identifies the earlier version, not the present submission candidate.
 
 ## Repository contents
 
-| Path | Role |
-|------|------|
-| `src/uq_remake/models/` | Heteroscedastic, evidential, and MC-dropout MLPs; variational BNN; SNGP; sparse GPR; Chemprop DMPNN wrapper |
-| `src/uq_remake/data/` | M4/DS1/DS2 construction from the raw CMI tables, RDKit features, and fold definitions |
-| `src/uq_remake/training/` | Training protocol and active-grid trainer |
-| `src/uq_remake/metrics/` | Point and uncertainty metrics, MoP aggregation, cross-validation, and model-selection rule |
-| `scripts/` | Command-line entry points for data preparation, training, evaluation, and artifact unpacking |
-| `configs/` | Experiment grid, model registry, and shared architecture/evaluation configurations |
-| `data/raw_m4/`, `data/splits/` | Raw CMI tables and ligand-disjoint fold definitions |
-| `results/` | Canonical tables and JSON summaries underlying the reported analyses |
-| `artifacts/` | Git LFS archives containing trained primary-study weights, predictions, processed tables, and row-level scores |
-| `external_validation/` | External-data protocols, 50 trained checkpoints, fixed predictions, exact splits, reference results, and verification commands |
-| `checkpoints/cmi_published/` | Provenance record for the published CMI model checkpoint |
+| Path | Contents |
+|---|---|
+| `src/uq_remake/` | Data processing, models, training protocol, and evaluation metrics |
+| `scripts/` | Primary-study training/evaluation and final analysis entry points |
+| `configs/` | Fixed model, training, and evaluation configurations |
+| `data/` | Primary raw tables, processed metadata, and exact fold definitions |
+| `results/` | Canonical numerical summaries and final decision-level analyses |
+| `artifacts/` | Git LFS archives of primary checkpoints, predictions, features, and row-level results |
+| `external_validation/` | Both external protocols, 50 checkpoints, fixed predictions, splits, and reference outputs |
+| `JCIM_tex/` | Clean main-manuscript and Supporting Information sources with all referenced figures |
+
+## Model weights
+
+All three ensembles are included:
+
+- **Primary stability-constant/selectivity study:** 25 checkpoints for the selected five-fold, five-member ensemble in `artifacts/checkpoints.7z`. The archive also contains the remaining checkpoints from the fixed candidate-model grid.
+- **BigSolDB:** 25 checkpoints in `external_validation/weights/bigsoldb/`.
+- **Liu extraction dataset:** 25 checkpoints in `external_validation/weights/lanthanide/`.
+
+The 50 external checkpoints are direct Git LFS files. The primary checkpoints are packaged in a Git LFS archive. Fetch LFS content before attempting inference:
+
+```bash
+git lfs install
+git lfs pull
+```
 
 ## Quick verification
 
-Run commands from the repository root.
+Run commands from the repository root with Python 3.11.
 
-Verify the primary-study checkpoint registry and stored metrics:
-
-```bash
-python scripts/evaluate.py
-```
-
-Verify the complete external-validation package, including file checksums, all 50 checkpoints, fixed predictions, split identities, and principal metrics:
+Check the integrity of the external package, all 50 external checkpoints, fixed predictions, fold identities, and principal numerical results:
 
 ```bash
 python external_validation/verify.py
 ```
 
-Recompute every external retention table and all 2,000-replicate bootstrap analyses, then compare them with the packaged reference outputs:
+Recompute the external retention analyses and 2,000-replicate bootstrap procedures from the fixed predictions, then compare the regenerated outputs with the packaged references:
 
 ```bash
 python external_validation/verify.py --recompute
 ```
 
-See [`external_validation/README.md`](external_validation/README.md) for checkpoint inference, source-data preparation, and retraining protocols.
+Check that the main manuscript and Supporting Information agree with the canonical tables, cited references, figures, and checkpoint inventory:
 
-## Environment
+```bash
+python scripts/verify_submission.py
+```
 
-Python **3.11** is recommended. Import **PyTorch before RDKit**.
+The external checks do not require model retraining. The fast check requires NumPy and pandas but not PyTorch.
+
+## Full fixed-prediction recomputation
+
+To write a separate fresh set of external-analysis outputs without overwriting the canonical package:
+
+```bash
+python external_validation/evaluate.py all --output results/external_validation_reproduction
+```
+
+The final decision-level and robustness analyses have dedicated entry points:
+
+```bash
+python scripts/evaluate_task_level_decision_value.py
+python scripts/evaluate_crossfitted_task_coverage.py
+python scripts/evaluate_factor_two_group_enrichment.py
+python scripts/evaluate_molecular_entity_group_bootstrap.py
+python scripts/evaluate_dependence_aware_bootstrap.py
+python scripts/evaluate_external_acquisition.py
+python scripts/render_publication_main_figures.py
+```
+
+These commands use packaged predictions and canonical result tables. Consult each script's command-line help for output locations and optional settings. The acquisition analysis replays selection on fixed held-out data; it does not generate new experimental measurements.
+
+## Primary-study reproduction
+
+Install the evaluation dependencies and unpack the archived artifacts:
 
 ```powershell
-py -3.11 -m venv .venv311
-.\.venv311\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements-gpu.txt   # training
-# or: python -m pip install -r requirements.txt  # evaluation only
+python -m pip install -r requirements.txt
+powershell -File scripts/unpack_artifacts.ps1
+python scripts/evaluate.py
+python scripts/evaluate.py --from-predictions
+```
 
+To repeat primary-data preparation and model training instead:
+
+```powershell
+python -m pip install -r requirements-gpu.txt
+python scripts/prepare_data.py
+python scripts/train.py
+python scripts/evaluate.py
+```
+
+The primary model is a five-member heteroscedastic MLP ensemble using RDKit descriptors and Monte-Carlo dropout at inference. Training the full candidate grid is computationally expensive and expects a suitable GPU; fixed-prediction verification does not.
+
+For Windows development, import PyTorch before RDKit and set `PYTHONPATH` to `src`:
+
+```powershell
 $env:PYTHONPATH = "$PWD\src"
 $env:CUDA_MODULE_LOADING = "LAZY"
 $env:PYTHONUTF8 = "1"
 $env:MPLBACKEND = "Agg"
 ```
 
-Primary-study trained weights, fold predictions, processed tables, and row-level scores are stored in Git LFS archives under `artifacts/`:
+## External source data and retraining
 
-```powershell
-git lfs install
-git lfs pull
-powershell -File scripts/unpack_artifacts.ps1
-```
-
-The external-validation checkpoints and compact fixed-prediction tables are provided directly in `external_validation/`.
-
-## Reproduction
-
-### Primary study from raw CMI data
-
-Training the model grid requires a GPU:
-
-```powershell
-python scripts/prepare_data.py
-python scripts/train.py
-python scripts/evaluate.py
-```
-
-### Primary study from trained weights
-
-Unpack `artifacts/checkpoints.7z` and, optionally, `cv_predictions.7z`, then run:
-
-```powershell
-python scripts/evaluate.py
-python scripts/evaluate.py --from-predictions
-```
-
-### External case studies
-
-The fixed prediction tables are sufficient to reproduce all reported external evaluations. Source-data downloads are needed only to repeat curation, training, or checkpoint-inference verification:
+The fixed prediction tables are sufficient for the reported external evaluations. Original source files are required only to repeat curation, training, or checkpoint-inference verification:
 
 - **BigSolDB v2.2:** https://doi.org/10.5281/zenodo.22648301
-- **Lanthanide separation:** supporting workbook from Liu et al., https://doi.org/10.1021/jacsau.2c00122
+- **Liu extraction dataset:** supporting workbook from Liu et al., https://doi.org/10.1021/jacsau.2c00122
 
-Preparation, training, weight loading, and inference commands are documented in [`external_validation/README.md`](external_validation/README.md).
+Raw source downloads are intentionally not committed. Preparation, strict checkpoint loading, inference verification, and optional retraining are documented in [`external_validation/README.md`](external_validation/README.md).
 
-## Locating reported quantities
+## Manuscript sources
 
-| Quantity | Artifact |
-|----------|----------|
-| Published-split ligand overlap | `results/canonical/cmi_split_ligand_overlap.json` |
-| Published-model reproduction | `results/stage1/cmi_reproduction_results.json` |
-| Workhorse MoP RMSE, PICP, and ACE | `results/cv_metrics/fold_metric_summary.csv` |
-| Workhorse selection rule and audit | `results/model_audit/` |
-| Primary-study retention summary | `results/downstream_cv/ad_retention/retention_summary.csv` |
-| Prospective-style pair-acquisition summary | `results/downstream_cv/pair_acquisition/pair_acquisition_summary.csv` |
-| BigSolDB main-text metrics | `external_validation/reference/bigsoldb/main_text_summary.json` |
-| Lanthanide main-text metrics | `external_validation/reference/lanthanide/main_text_evaluation/main_text_summary.json` |
-| Lanthanide MoP retention and bootstrap analysis | `external_validation/reference/lanthanide/mop_inference/` |
+`JCIM_tex/` contains two independent Overleaf-ready documents:
 
-Row-level primary-study material is listed in `artifacts/README.md`; external reference outputs are indexed in `external_validation/SHA256SUMS`.
+- `main/main.tex`, `main/references.bib`, and five main figures;
+- `si/si.tex` and ten Supporting Information figures.
 
-## Citation
+See [`JCIM_tex/README.md`](JCIM_tex/README.md) for upload instructions. Local build products and caches are excluded from the submission package.
 
-Preprint: [ChemRxiv v1, DOI 10.26434/chemrxiv.15010241/v1](https://chemrxiv.org/doi/full/10.26434/chemrxiv.15010241/v1).
+## Citation and license
 
-The ChemRxiv record describes the original version. The current repository includes the subsequent resubmission improvements described above. See `CITATION.cff` for repository citation metadata.
+See `CITATION.cff` for current metadata. The ChemRxiv record refers to v1 and does not include the subsequent revisions described above.
+
+The code and original repository content are released under the MIT License; see `LICENSE`. External datasets remain subject to their original licenses and citation requirements.
