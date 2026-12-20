@@ -1,0 +1,16 @@
+{
+  "test": "Paired t-test",
+  "statistic": NaN,
+  "p_value": NaN,
+  "effect_size": {
+    "cohens_dz": NaN
+  },
+  "normality_check": {
+    "shapiro_wilk": 1.0,
+    "p_value": 1.0
+  },
+  "selection_reason": [
+    "Paired differences are consistent with normality (Shapiro\u2013Wilk p >= 0.05)"
+  ],
+  "alpha": 0.05
+}

@@ -1,9 +1,8 @@
-# Training protocol for the active DS1/DS2 grid.
-# Full retraining is NOT part of the supported release workflow.
-# Use scripts/train.py only if you intend to retrain from processed features.
-
+# Fixed training protocol. The default shared command retrains only the selected
+# DS2 five-member heteroscedastic ensemble (25 checkpoints), not the candidate grid.
 grid: configs/active_grid.json
 shared_dmpnn: configs/shared_dmpnn.json
 registry: configs/experiments/active_registry.yaml
-checkpoints: checkpoints/active
-seed_protocol: src/uq_remake/training/protocol.py
+checkpoints: checkpoints/retraining
+predictions: results/retraining/stability_constants/predictions
+seed_protocol: code/uq_remake/training/protocol.py

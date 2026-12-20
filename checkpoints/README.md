@@ -1,12 +1,11 @@
-# Checkpoints
+# Selected model checkpoints
 
-Unpacked study weights live in `active/<MODEL_ID>/fold*/member_*/`.
+| Archive | Ensemble | Contents |
+|---|---|---|
+| `stability_constants.zip` | `DS2_RDKIT_MLPENS5_HETERO` | 5 folds × 5 members = 25 models, with metadata and heteroscedastic diagnostics |
+| `bigsoldb_v2_2.zip` | Five-member heteroscedastic MLP ensemble with MC dropout | 5 folds × 5 members = 25 weight checkpoints |
+| `liu_extraction.zip` | Five-member heteroscedastic MLP ensemble with MC dropout | 5 folds × 5 members = 25 weight checkpoints |
 
-- Torch models: `model.pt`
-- XGBoost: `model.json`
-- Chemprop: `fold_0/model_0/model.pt` plus Chemprop workdir metadata
-- Exact GPR (`DS1_RDKIT_GPR`, `DS2_RDKIT_GPR`): `infeasible.json` only (computationally infeasible; sparse GPR is the trained GP family)
+There are **75 selected checkpoints** in total. Candidate-grid and superseded checkpoints are not redistributed. Each archive includes a manifest with per-file sizes and SHA-256 hashes; `SHA256SUMS` verifies the archives themselves.
 
-If `active/` is missing after clone, unpack `artifacts/checkpoints.7z` at the **repository root** (`scripts/unpack_artifacts.ps1`). Fold-matched weights for the composed-versus-direct comparison unpack from `artifacts/checkpoints_ad_hoc.7z` into `ad_hoc_comparison/`. Do not extract a `checkpoints/...` archive into `checkpoints/` a second time.
-
-The published-model reproduction against the CMI M4 `best_model` release is recorded in `results/stage1/cmi_reproduction_results.json`.
+After `git lfs pull`, use standard ZIP tools or `code/dataset_io.py` to extract an archive. Loading PyTorch checkpoints requires a compatible PyTorch version. The 50 external checkpoints also support strict numerical inference verification with `python code/external_validation/verify_weights.py --device cuda`; CPU loading alone does not establish bitwise equivalence to the original CUDA MC-dropout predictions.

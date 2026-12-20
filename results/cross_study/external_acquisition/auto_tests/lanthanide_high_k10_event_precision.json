@@ -1,0 +1,16 @@
+{
+  "test": "Wilcoxon signed-rank test",
+  "statistic": 0.0,
+  "p_value": 0.31731050786291415,
+  "effect_size": {
+    "cohens_dz": -0.06984302957695782
+  },
+  "normality_check": {
+    "shapiro_wilk": 0.043197069278783085,
+    "p_value": 8.469580421242963e-31
+  },
+  "selection_reason": [
+    "Paired differences depart from normality (Shapiro\u2013Wilk p < 0.05)"
+  ],
+  "alpha": 0.05
+}

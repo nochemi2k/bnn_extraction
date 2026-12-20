@@ -16,7 +16,7 @@ models:
     task: absolute_logK
     feature_schema: rdkit_ds1
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/project_folds.json
     n_ensemble_members: 1
     training_status: complete
     prediction_status: complete
@@ -31,7 +31,7 @@ models:
     active_for_manuscript: true
     active_for_supplement: true
     exclusion_reason: null
-    canonical_artifact_prefix: checkpoints/active/DS1_RDKIT_MLP_POINT
+    canonical_artifact_prefix: checkpoints/retraining/DS1_RDKIT_MLP_POINT
     overall_status: pass
   - dataset: DS1
     model_id: DS1_RDKIT_XGB_POINT
@@ -40,7 +40,7 @@ models:
     task: absolute_logK
     feature_schema: rdkit_ds1
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/project_folds.json
     n_ensemble_members: 1
     training_status: complete
     prediction_status: complete
@@ -55,7 +55,7 @@ models:
     active_for_manuscript: true
     active_for_supplement: true
     exclusion_reason: null
-    canonical_artifact_prefix: checkpoints/active/DS1_RDKIT_XGB_POINT
+    canonical_artifact_prefix: checkpoints/retraining/DS1_RDKIT_XGB_POINT
     overall_status: pass
   - dataset: DS1
     model_id: DS1_GRAPH_DMPNN_POINT
@@ -64,7 +64,7 @@ models:
     task: absolute_logK
     feature_schema: chemprop_ds1
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/project_folds.json
     n_ensemble_members: 1
     training_status: complete
     prediction_status: complete
@@ -79,7 +79,7 @@ models:
     active_for_manuscript: true
     active_for_supplement: true
     exclusion_reason: null
-    canonical_artifact_prefix: checkpoints/active/DS1_GRAPH_DMPNN_POINT
+    canonical_artifact_prefix: checkpoints/retraining/DS1_GRAPH_DMPNN_POINT
     overall_status: pass
   - dataset: DS1
     model_id: DS1_RDKIT_MLP_EVID
@@ -88,7 +88,7 @@ models:
     task: absolute_logK
     feature_schema: rdkit_ds1
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/project_folds.json
     n_ensemble_members: 1
     training_status: complete
     prediction_status: complete
@@ -103,7 +103,7 @@ models:
     active_for_manuscript: true
     active_for_supplement: true
     exclusion_reason: null
-    canonical_artifact_prefix: checkpoints/active/DS1_RDKIT_MLP_EVID
+    canonical_artifact_prefix: checkpoints/retraining/DS1_RDKIT_MLP_EVID
     overall_status: pass
   - dataset: DS1
     model_id: DS1_RDKIT_MLPENS5_EVID
@@ -112,7 +112,7 @@ models:
     task: absolute_logK
     feature_schema: rdkit_ds1
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/project_folds.json
     n_ensemble_members: 5
     training_status: complete
     prediction_status: complete
@@ -127,7 +127,7 @@ models:
     active_for_manuscript: true
     active_for_supplement: true
     exclusion_reason: null
-    canonical_artifact_prefix: checkpoints/active/DS1_RDKIT_MLPENS5_EVID
+    canonical_artifact_prefix: checkpoints/retraining/DS1_RDKIT_MLPENS5_EVID
     overall_status: pass
   - dataset: DS1
     model_id: DS1_RDKIT_MLP_HETERO
@@ -136,7 +136,7 @@ models:
     task: absolute_logK
     feature_schema: rdkit_ds1
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/project_folds.json
     n_ensemble_members: 1
     training_status: complete
     prediction_status: complete
@@ -151,7 +151,7 @@ models:
     active_for_manuscript: true
     active_for_supplement: true
     exclusion_reason: null
-    canonical_artifact_prefix: checkpoints/active/DS1_RDKIT_MLP_HETERO
+    canonical_artifact_prefix: checkpoints/retraining/DS1_RDKIT_MLP_HETERO
     overall_status: pass
   - dataset: DS1
     model_id: DS1_RDKIT_MLPENS5_HETERO
@@ -160,7 +160,7 @@ models:
     task: absolute_logK
     feature_schema: rdkit_ds1
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/project_folds.json
     n_ensemble_members: 5
     training_status: complete
     prediction_status: complete
@@ -175,7 +175,7 @@ models:
     active_for_manuscript: true
     active_for_supplement: true
     exclusion_reason: null
-    canonical_artifact_prefix: checkpoints/active/DS1_RDKIT_MLPENS5_HETERO
+    canonical_artifact_prefix: checkpoints/retraining/DS1_RDKIT_MLPENS5_HETERO
     overall_status: pass
   - dataset: DS1
     model_id: DS1_RDKIT_MLP_MCDROPOUT
@@ -184,7 +184,7 @@ models:
     task: absolute_logK
     feature_schema: rdkit_ds1
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/project_folds.json
     n_ensemble_members: 1
     training_status: complete
     prediction_status: complete
@@ -199,7 +199,7 @@ models:
     active_for_manuscript: true
     active_for_supplement: true
     exclusion_reason: null
-    canonical_artifact_prefix: checkpoints/active/DS1_RDKIT_MLP_MCDROPOUT
+    canonical_artifact_prefix: checkpoints/retraining/DS1_RDKIT_MLP_MCDROPOUT
     overall_status: pass
   - dataset: DS1
     model_id: DS1_RDKIT_MLPENS5_MCDROPOUT
@@ -208,7 +208,7 @@ models:
     task: absolute_logK
     feature_schema: rdkit_ds1
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/project_folds.json
     n_ensemble_members: 5
     training_status: complete
     prediction_status: complete
@@ -223,7 +223,7 @@ models:
     active_for_manuscript: true
     active_for_supplement: true
     exclusion_reason: null
-    canonical_artifact_prefix: checkpoints/active/DS1_RDKIT_MLPENS5_MCDROPOUT
+    canonical_artifact_prefix: checkpoints/retraining/DS1_RDKIT_MLPENS5_MCDROPOUT
     overall_status: pass
   - dataset: DS1
     model_id: DS1_RDKIT_MLP_BAYES_FULL
@@ -232,7 +232,7 @@ models:
     task: absolute_logK
     feature_schema: rdkit_ds1
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/project_folds.json
     n_ensemble_members: 1
     training_status: complete
     prediction_status: complete
@@ -247,7 +247,7 @@ models:
     active_for_manuscript: true
     active_for_supplement: true
     exclusion_reason: null
-    canonical_artifact_prefix: checkpoints/active/DS1_RDKIT_MLP_BAYES_FULL
+    canonical_artifact_prefix: checkpoints/retraining/DS1_RDKIT_MLP_BAYES_FULL
     overall_status: pass
   - dataset: DS1
     model_id: DS1_RDKIT_MLPENS5_BAYES_FULL
@@ -256,7 +256,7 @@ models:
     task: absolute_logK
     feature_schema: rdkit_ds1
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/project_folds.json
     n_ensemble_members: 5
     training_status: complete
     prediction_status: complete
@@ -271,7 +271,7 @@ models:
     active_for_manuscript: true
     active_for_supplement: true
     exclusion_reason: null
-    canonical_artifact_prefix: checkpoints/active/DS1_RDKIT_MLPENS5_BAYES_FULL
+    canonical_artifact_prefix: checkpoints/retraining/DS1_RDKIT_MLPENS5_BAYES_FULL
     overall_status: pass
   - dataset: DS1
     model_id: DS1_RDKIT_SNGP
@@ -280,7 +280,7 @@ models:
     task: absolute_logK
     feature_schema: rdkit_ds1
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/project_folds.json
     n_ensemble_members: 1
     training_status: complete
     prediction_status: complete
@@ -295,7 +295,7 @@ models:
     active_for_manuscript: true
     active_for_supplement: true
     exclusion_reason: null
-    canonical_artifact_prefix: checkpoints/active/DS1_RDKIT_SNGP
+    canonical_artifact_prefix: checkpoints/retraining/DS1_RDKIT_SNGP
     overall_status: pass
   - dataset: DS1
     model_id: DS1_RDKIT_SNGPENS5
@@ -304,7 +304,7 @@ models:
     task: absolute_logK
     feature_schema: rdkit_ds1
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/project_folds.json
     n_ensemble_members: 5
     training_status: complete
     prediction_status: complete
@@ -319,7 +319,7 @@ models:
     active_for_manuscript: true
     active_for_supplement: true
     exclusion_reason: null
-    canonical_artifact_prefix: checkpoints/active/DS1_RDKIT_SNGPENS5
+    canonical_artifact_prefix: checkpoints/retraining/DS1_RDKIT_SNGPENS5
     overall_status: pass
   - dataset: DS1
     model_id: DS1_RDKIT_GPR
@@ -328,7 +328,7 @@ models:
     task: absolute_logK
     feature_schema: rdkit_ds1
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/project_folds.json
     n_ensemble_members: 0
     training_status: excluded
     prediction_status: excluded
@@ -343,7 +343,7 @@ models:
     active_for_manuscript: false
     active_for_supplement: false
     exclusion_reason: computationally_infeasible
-    canonical_artifact_prefix: checkpoints/active/DS1_RDKIT_GPR
+    canonical_artifact_prefix: checkpoints/retraining/DS1_RDKIT_GPR
     overall_status: excluded
   - dataset: DS1
     model_id: DS1_RDKIT_GPR_SPARSE
@@ -352,7 +352,7 @@ models:
     task: absolute_logK
     feature_schema: rdkit_ds1
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/project_folds.json
     n_ensemble_members: 1
     training_status: complete
     prediction_status: complete
@@ -367,7 +367,7 @@ models:
     active_for_manuscript: true
     active_for_supplement: true
     exclusion_reason: null
-    canonical_artifact_prefix: checkpoints/active/DS1_RDKIT_GPR_SPARSE
+    canonical_artifact_prefix: checkpoints/retraining/DS1_RDKIT_GPR_SPARSE
     overall_status: pass
   - dataset: DS1
     model_id: DS1_GRAPH_DMPNN_EVID
@@ -376,7 +376,7 @@ models:
     task: absolute_logK
     feature_schema: chemprop_ds1
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/project_folds.json
     n_ensemble_members: 1
     training_status: complete
     prediction_status: complete
@@ -391,7 +391,7 @@ models:
     active_for_manuscript: true
     active_for_supplement: true
     exclusion_reason: null
-    canonical_artifact_prefix: checkpoints/active/DS1_GRAPH_DMPNN_EVID
+    canonical_artifact_prefix: checkpoints/retraining/DS1_GRAPH_DMPNN_EVID
     overall_status: pass
   - dataset: DS2
     model_id: DS2_RDKIT_MLP_POINT
@@ -400,7 +400,7 @@ models:
     task: direct_delta_logK
     feature_schema: rdkit_ds2
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/ds2_project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/ds2_project_folds.json
     n_ensemble_members: 1
     training_status: complete
     prediction_status: complete
@@ -415,7 +415,7 @@ models:
     active_for_manuscript: true
     active_for_supplement: true
     exclusion_reason: null
-    canonical_artifact_prefix: checkpoints/active/DS2_RDKIT_MLP_POINT
+    canonical_artifact_prefix: checkpoints/retraining/DS2_RDKIT_MLP_POINT
     overall_status: pass
   - dataset: DS2
     model_id: DS2_RDKIT_XGB_POINT
@@ -424,7 +424,7 @@ models:
     task: direct_delta_logK
     feature_schema: rdkit_ds2
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/ds2_project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/ds2_project_folds.json
     n_ensemble_members: 1
     training_status: complete
     prediction_status: complete
@@ -439,7 +439,7 @@ models:
     active_for_manuscript: true
     active_for_supplement: true
     exclusion_reason: null
-    canonical_artifact_prefix: checkpoints/active/DS2_RDKIT_XGB_POINT
+    canonical_artifact_prefix: checkpoints/retraining/DS2_RDKIT_XGB_POINT
     overall_status: pass
   - dataset: DS2
     model_id: DS2_GRAPH_DMPNN_POINT
@@ -448,7 +448,7 @@ models:
     task: direct_delta_logK
     feature_schema: chemprop_ds2
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/ds2_project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/ds2_project_folds.json
     n_ensemble_members: 1
     training_status: complete
     prediction_status: complete
@@ -463,7 +463,7 @@ models:
     active_for_manuscript: true
     active_for_supplement: true
     exclusion_reason: null
-    canonical_artifact_prefix: checkpoints/active/DS2_GRAPH_DMPNN_POINT
+    canonical_artifact_prefix: checkpoints/retraining/DS2_GRAPH_DMPNN_POINT
     overall_status: pass
   - dataset: DS2
     model_id: DS2_RDKIT_MLP_EVID
@@ -472,7 +472,7 @@ models:
     task: direct_delta_logK
     feature_schema: rdkit_ds2
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/ds2_project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/ds2_project_folds.json
     n_ensemble_members: 1
     training_status: complete
     prediction_status: complete
@@ -487,7 +487,7 @@ models:
     active_for_manuscript: true
     active_for_supplement: true
     exclusion_reason: null
-    canonical_artifact_prefix: checkpoints/active/DS2_RDKIT_MLP_EVID
+    canonical_artifact_prefix: checkpoints/retraining/DS2_RDKIT_MLP_EVID
     overall_status: pass
   - dataset: DS2
     model_id: DS2_RDKIT_MLPENS5_EVID
@@ -496,7 +496,7 @@ models:
     task: direct_delta_logK
     feature_schema: rdkit_ds2
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/ds2_project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/ds2_project_folds.json
     n_ensemble_members: 5
     training_status: complete
     prediction_status: complete
@@ -511,7 +511,7 @@ models:
     active_for_manuscript: true
     active_for_supplement: true
     exclusion_reason: null
-    canonical_artifact_prefix: checkpoints/active/DS2_RDKIT_MLPENS5_EVID
+    canonical_artifact_prefix: checkpoints/retraining/DS2_RDKIT_MLPENS5_EVID
     overall_status: pass
   - dataset: DS2
     model_id: DS2_RDKIT_MLP_HETERO
@@ -520,7 +520,7 @@ models:
     task: direct_delta_logK
     feature_schema: rdkit_ds2
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/ds2_project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/ds2_project_folds.json
     n_ensemble_members: 1
     training_status: complete
     prediction_status: complete
@@ -535,7 +535,7 @@ models:
     active_for_manuscript: true
     active_for_supplement: true
     exclusion_reason: null
-    canonical_artifact_prefix: checkpoints/active/DS2_RDKIT_MLP_HETERO
+    canonical_artifact_prefix: checkpoints/retraining/DS2_RDKIT_MLP_HETERO
     overall_status: pass
   - dataset: DS2
     model_id: DS2_RDKIT_MLPENS5_HETERO
@@ -544,7 +544,7 @@ models:
     task: direct_delta_logK
     feature_schema: rdkit_ds2
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/ds2_project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/ds2_project_folds.json
     n_ensemble_members: 5
     training_status: complete
     prediction_status: complete
@@ -559,7 +559,7 @@ models:
     active_for_manuscript: true
     active_for_supplement: true
     exclusion_reason: null
-    canonical_artifact_prefix: checkpoints/active/DS2_RDKIT_MLPENS5_HETERO
+    canonical_artifact_prefix: checkpoints/retraining/DS2_RDKIT_MLPENS5_HETERO
     overall_status: pass
   - dataset: DS2
     model_id: DS2_RDKIT_MLP_MCDROPOUT
@@ -568,7 +568,7 @@ models:
     task: direct_delta_logK
     feature_schema: rdkit_ds2
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/ds2_project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/ds2_project_folds.json
     n_ensemble_members: 1
     training_status: complete
     prediction_status: complete
@@ -583,7 +583,7 @@ models:
     active_for_manuscript: true
     active_for_supplement: true
     exclusion_reason: null
-    canonical_artifact_prefix: checkpoints/active/DS2_RDKIT_MLP_MCDROPOUT
+    canonical_artifact_prefix: checkpoints/retraining/DS2_RDKIT_MLP_MCDROPOUT
     overall_status: pass
   - dataset: DS2
     model_id: DS2_RDKIT_MLPENS5_MCDROPOUT
@@ -592,7 +592,7 @@ models:
     task: direct_delta_logK
     feature_schema: rdkit_ds2
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/ds2_project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/ds2_project_folds.json
     n_ensemble_members: 5
     training_status: complete
     prediction_status: complete
@@ -607,7 +607,7 @@ models:
     active_for_manuscript: true
     active_for_supplement: true
     exclusion_reason: null
-    canonical_artifact_prefix: checkpoints/active/DS2_RDKIT_MLPENS5_MCDROPOUT
+    canonical_artifact_prefix: checkpoints/retraining/DS2_RDKIT_MLPENS5_MCDROPOUT
     overall_status: pass
   - dataset: DS2
     model_id: DS2_RDKIT_MLP_BAYES_FULL
@@ -616,7 +616,7 @@ models:
     task: direct_delta_logK
     feature_schema: rdkit_ds2
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/ds2_project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/ds2_project_folds.json
     n_ensemble_members: 1
     training_status: complete
     prediction_status: complete
@@ -631,7 +631,7 @@ models:
     active_for_manuscript: true
     active_for_supplement: true
     exclusion_reason: null
-    canonical_artifact_prefix: checkpoints/active/DS2_RDKIT_MLP_BAYES_FULL
+    canonical_artifact_prefix: checkpoints/retraining/DS2_RDKIT_MLP_BAYES_FULL
     overall_status: pass
   - dataset: DS2
     model_id: DS2_RDKIT_MLPENS5_BAYES_FULL
@@ -640,7 +640,7 @@ models:
     task: direct_delta_logK
     feature_schema: rdkit_ds2
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/ds2_project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/ds2_project_folds.json
     n_ensemble_members: 5
     training_status: complete
     prediction_status: complete
@@ -655,7 +655,7 @@ models:
     active_for_manuscript: true
     active_for_supplement: true
     exclusion_reason: null
-    canonical_artifact_prefix: checkpoints/active/DS2_RDKIT_MLPENS5_BAYES_FULL
+    canonical_artifact_prefix: checkpoints/retraining/DS2_RDKIT_MLPENS5_BAYES_FULL
     overall_status: pass
   - dataset: DS2
     model_id: DS2_RDKIT_SNGP
@@ -664,7 +664,7 @@ models:
     task: direct_delta_logK
     feature_schema: rdkit_ds2
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/ds2_project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/ds2_project_folds.json
     n_ensemble_members: 1
     training_status: complete
     prediction_status: complete
@@ -679,7 +679,7 @@ models:
     active_for_manuscript: true
     active_for_supplement: true
     exclusion_reason: null
-    canonical_artifact_prefix: checkpoints/active/DS2_RDKIT_SNGP
+    canonical_artifact_prefix: checkpoints/retraining/DS2_RDKIT_SNGP
     overall_status: pass
   - dataset: DS2
     model_id: DS2_RDKIT_SNGPENS5
@@ -688,7 +688,7 @@ models:
     task: direct_delta_logK
     feature_schema: rdkit_ds2
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/ds2_project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/ds2_project_folds.json
     n_ensemble_members: 5
     training_status: complete
     prediction_status: complete
@@ -703,7 +703,7 @@ models:
     active_for_manuscript: true
     active_for_supplement: true
     exclusion_reason: null
-    canonical_artifact_prefix: checkpoints/active/DS2_RDKIT_SNGPENS5
+    canonical_artifact_prefix: checkpoints/retraining/DS2_RDKIT_SNGPENS5
     overall_status: pass
   - dataset: DS2
     model_id: DS2_RDKIT_GPR
@@ -712,7 +712,7 @@ models:
     task: direct_delta_logK
     feature_schema: rdkit_ds2
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/ds2_project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/ds2_project_folds.json
     n_ensemble_members: 0
     training_status: excluded
     prediction_status: excluded
@@ -727,7 +727,7 @@ models:
     active_for_manuscript: false
     active_for_supplement: false
     exclusion_reason: computationally_infeasible
-    canonical_artifact_prefix: checkpoints/active/DS2_RDKIT_GPR
+    canonical_artifact_prefix: checkpoints/retraining/DS2_RDKIT_GPR
     overall_status: excluded
   - dataset: DS2
     model_id: DS2_RDKIT_GPR_SPARSE
@@ -736,7 +736,7 @@ models:
     task: direct_delta_logK
     feature_schema: rdkit_ds2
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/ds2_project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/ds2_project_folds.json
     n_ensemble_members: 1
     training_status: complete
     prediction_status: complete
@@ -751,7 +751,7 @@ models:
     active_for_manuscript: true
     active_for_supplement: true
     exclusion_reason: null
-    canonical_artifact_prefix: checkpoints/active/DS2_RDKIT_GPR_SPARSE
+    canonical_artifact_prefix: checkpoints/retraining/DS2_RDKIT_GPR_SPARSE
     overall_status: pass
   - dataset: DS2
     model_id: DS2_GRAPH_DMPNN_EVID
@@ -760,7 +760,7 @@ models:
     task: direct_delta_logK
     feature_schema: chemprop_ds2
     target_transform: none_native_units
-    outer_fold_manifest: data/splits/ds2_project_folds.json
+    outer_fold_manifest: data/stability_constants/splits/ds2_project_folds.json
     n_ensemble_members: 1
     training_status: complete
     prediction_status: complete

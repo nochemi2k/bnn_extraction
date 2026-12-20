@@ -1,17 +1,13 @@
-# Data
+# Data snapshots
 
-Ready-to-use tables:
+| Archive | Original source | Processed study data |
+|---|---|---|
+| `stability_constants.zip` | Critical Materials Institute train/validation/test tables | 43,388 stability rows and 88,525 matched selectivity rows; RDKit and Chemprop features; ligand-disjoint splits |
+| `bigsoldb_v2_2.zip` | Three BigSolDB v2.2 source tables | 119,043 curated rows; 1,581 solutes; 72 solvents; fold arrays and solute-disjoint splits |
+| `liu_extraction.zip` | Liu et al. supporting workbook | 6,298 metal-pair rows; 76 ligands; 114 condition cells; fold arrays and ligand-disjoint splits |
 
-- `processed/ds1.csv` — DS1 metal-complex log *K* records
-- `processed/ds2.csv` — DS2 matched metal–metal selectivity rows
-- `processed/metal_property_table.json` — element/oxidation-state properties used in the joint RDKit vector
-- `processed/features/` — fold-local RDKit matrices, Chemprop CSVs, and schema/manifest JSON
-- `processed/audits/prepare_data_findings.json` — data-preparation findings cited by the SI
+Each ZIP stores `raw/`, `processed/`, and dataset metadata beneath a single dataset directory. Numerical fold arrays use compressed NPZ. The original workbook and CSV source tables are preserved unchanged inside their respective archives.
 
-Splits:
+Use `python code/prepare_data.py --dataset NAME` for CRC-checked, path-safe extraction. Use `SHA256SUMS` to verify archive integrity. Extracted directories are intentionally untracked to avoid storing every table twice.
 
-- `splits/project_folds.json` — DS1 five ligand-disjoint folds
-- `splits/ds2_project_folds.json` — DS2 five ligand-disjoint folds
-- `splits/cmi_official_split.json` — the published record-level split, reproduced and audited in SI S3.3
-
-`raw_m4/` holds the CMI train/validation/test CSVs used by optional `python scripts/prepare_data.py`. The supported release path loads the processed tables above and does not require rebuilding them.
+These are study snapshots, not substitutes for the original datasets. Cite all sources listed in the root README and comply with their original terms.
