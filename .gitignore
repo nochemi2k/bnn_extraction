@@ -18,10 +18,14 @@ logs/
 tmp/
 _tmp*/
 
-# Local cleanup and review material
+# Local cleanup, editorial, and review material
 _cleanup_work/
 _release_staging/
 _removed_before_scientific_release*.zip
+/JCIM_reviews.txt
+/JCIM_submitted version/
+/appeal_audit/
+/revision_source/
 
 # Extracted copies of the distributed ZIP snapshots
 data/stability_constants/

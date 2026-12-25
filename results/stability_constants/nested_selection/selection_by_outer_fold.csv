@@ -1,0 +1,6 @@
+outer_fold,selected_candidate_11pool,previous_selected_candidate,selection_changed,used_fallback,n_eligible_of_11
+fold0,DS2_RDKIT_MLPENS5_HETERO,DS2_RDKIT_MLPENS5_HETERO,False,False,2
+fold1,DS2_RDKIT_MLPENS5_HETERO,DS2_RDKIT_MLPENS5_HETERO,False,False,3
+fold2,DS2_RDKIT_MLPENS5_HETERO,DS2_RDKIT_MLPENS5_HETERO,False,False,5
+fold3,DS2_RDKIT_MLPENS5_HETERO,DS2_RDKIT_MLPENS5_HETERO,False,False,2
+fold4,DS2_RDKIT_MLPENS5_HETERO,DS2_RDKIT_MLPENS5_HETERO,False,False,3

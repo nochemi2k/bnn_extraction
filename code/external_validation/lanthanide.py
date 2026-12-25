@@ -23,14 +23,10 @@ from common import FOLDS, REPOSITORY_ROOT, write_json
 
 sys.path.insert(0, str(REPOSITORY_ROOT / "code"))
 
-import torch  # before sklearn on Windows  # noqa: E402
 from sklearn.covariance import LedoitWolf  # noqa: E402
 from sklearn.model_selection import GroupKFold, GroupShuffleSplit  # noqa: E402
 
 from uq_remake.data.rdkit_features import preprocess_fold  # noqa: E402
-from uq_remake.models.uq_tabular import aggregate_members, predict_hetero_mc, train_hetero_mlp  # noqa: E402
-import uq_remake.models.uq_tabular as uq_mod  # noqa: E402
-from uq_remake.training.protocol import load_active_grid_cfg, load_shared_cfg, model_seed, seed_everything  # noqa: E402
 
 ECFP_COLS = [f"ECFP-{i}" for i in range(1, 2049)]
 METAL_COL = "Atomic Number_metal "
@@ -312,7 +308,11 @@ def load_member(path: Path, expected: pd.DataFrame) -> dict[str, np.ndarray]:
 
 
 def train(work_dir: Path, output_dir: Path, retrain: bool = False) -> None:
+    import torch  # imported only for model fitting/inference, not data utilities
     from weight_io import save_weight_checkpoint
+    from uq_remake.models.uq_tabular import aggregate_members, predict_hetero_mc, train_hetero_mlp
+    import uq_remake.models.uq_tabular as uq_mod
+    from uq_remake.training.protocol import load_active_grid_cfg, load_shared_cfg, model_seed, seed_everything
 
     cfg, grid = load_shared_cfg(), load_active_grid_cfg()
     uq_mod.LOG_VAR_CLAMP = tuple(grid["log_var_clamp"])

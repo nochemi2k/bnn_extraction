@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "comparison": "nested selected outer predictions versus packaged fixed outer predictions",
+  "alignment": "table_idx within each outer fold",
+  "columns": [
+    "y_true",
+    "y_pred",
+    "sigma_total"
+  ],
+  "folds": {
+    "fold0": {
+      "n_rows": 17705,
+      "max_absolute_difference": {
+        "y_true": 0.0,
+        "y_pred": 0.0,
+        "sigma_total": 0.0
+      },
+      "exact": true
+    },
+    "fold1": {
+      "n_rows": 17705,
+      "max_absolute_difference": {
+        "y_true": 0.0,
+        "y_pred": 0.0,
+        "sigma_total": 0.0
+      },
+      "exact": true
+    },
+    "fold2": {
+      "n_rows": 17705,
+      "max_absolute_difference": {
+        "y_true": 0.0,
+        "y_pred": 0.0,
+        "sigma_total": 0.0
+      },
+      "exact": true
+    },
+    "fold3": {
+      "n_rows": 17705,
+      "max_absolute_difference": {
+        "y_true": 0.0,
+        "y_pred": 0.0,
+        "sigma_total": 0.0
+      },
+      "exact": true
+    },
+    "fold4": {
+      "n_rows": 17705,
+      "max_absolute_difference": {
+        "y_true": 0.0,
+        "y_pred": 0.0,
+        "sigma_total": 0.0
+      },
+      "exact": true
+    }
+  },
+  "all_exact": true
+}

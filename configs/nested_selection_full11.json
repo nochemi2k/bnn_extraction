@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "dataset": "stability_constants",
+  "target": "selectivity_logK",
+  "entity": "ligand_smiles",
+  "decision_group": "metal_species_pair",
+  "minimum_rows_per_group": 3,
+  "outer_folds": 5,
+  "inner_folds": 3,
+  "inner_partition": {
+    "method": "GroupKFold",
+    "groups": "ligand_smiles",
+    "rows": "train_idx + val_idx",
+    "index_file": "results/stability_constants/nested_selection/inner_fold_indices.json.gz",
+    "row_index_base": 0
+  },
+  "early_stopping": {
+    "method": "GroupShuffleSplit",
+    "test_size": 0.15,
+    "seed": "424200 + outer*10 + inner",
+    "groups": "ligand_smiles",
+    "within": "inner_train"
+  },
+  "preprocessing": "StandardScaler fitted on inner-fit rows only; no imputation or PCA",
+  "seeds": {
+    "base": 42,
+    "dataset_offset": 100000,
+    "training": "42 + 100000 + outer*1000 + inner*100 + member*10 + model_offset",
+    "stochastic_inference": "training_seed + 11",
+    "outer_final_fit": "42 + 100000 + outer*1000 + member*10 + model_offset"
+  },
+  "selection": {
+    "picp90_interval": [0.85, 0.95],
+    "picp90_target": 0.9,
+    "ace_maximum": 0.1,
+    "ace_levels": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9],
+    "complete_native_uq_required": true,
+    "fallback": "complete native UQ candidates only if no candidate is eligible",
+    "pareto_objectives": ["pair_rmse", "abs(picp90 - 0.90)", "ace"],
+    "normalization": "min-max within the Pareto front only",
+    "ranking": "smallest Euclidean distance to the normalized ideal point",
+    "tie_breaks": ["pair_sign_accuracy descending", "pair_mop_r2 descending", "operational_simplicity ascending"]
+  },
+  "candidates": [
+    {"id": "DS2_RDKIT_MLPENS5_HETERO", "kind": "HETERO", "ensemble_size": 5, "model_offset": 20, "operational_simplicity": 6},
+    {"id": "DS2_RDKIT_MLP_HETERO", "kind": "HETERO", "ensemble_size": 1, "model_offset": 20, "operational_simplicity": 1},
+    {"id": "DS2_RDKIT_MLP_MCDROPOUT", "kind": "MCDROPOUT", "ensemble_size": 1, "model_offset": 10, "operational_simplicity": 2},
+    {"id": "DS2_RDKIT_MLPENS5_MCDROPOUT", "kind": "MCDROPOUT", "ensemble_size": 5, "model_offset": 10, "operational_simplicity": 7},
+    {"id": "DS2_RDKIT_MLPENS5_EVID", "kind": "EVID", "ensemble_size": 5, "model_offset": 30, "operational_simplicity": 5},
+    {"id": "DS2_RDKIT_SNGPENS5", "kind": "SNGP", "ensemble_size": 5, "model_offset": 70, "operational_simplicity": 9},
+    {"id": "DS2_RDKIT_MLP_EVID", "kind": "EVID", "ensemble_size": 1, "model_offset": 30, "operational_simplicity": 0},
+    {"id": "DS2_RDKIT_SNGP", "kind": "SNGP", "ensemble_size": 1, "model_offset": 70, "operational_simplicity": 3},
+    {"id": "DS2_RDKIT_GPR_SPARSE", "kind": "GPR_SPARSE", "ensemble_size": 1, "model_offset": 90, "operational_simplicity": 4},
+    {"id": "DS2_RDKIT_MLP_BAYES_FULL", "kind": "BAYES_FULL", "ensemble_size": 1, "model_offset": 60, "operational_simplicity": 8},
+    {"id": "DS2_GRAPH_DMPNN_EVID", "kind": "DMPNN_EVID", "ensemble_size": 1, "model_offset": 50, "operational_simplicity": 11}
+  ],
+  "inference": {
+    "mc_dropout_passes": 30,
+    "mc_validation_passes": 30,
+    "bayes_posterior_samples": 30,
+    "variance_ddof": 0,
+    "evidential_lambda_grid": [0.01, 0.2],
+    "chemprop_evidential_regularization": 0.2,
+    "invalid_nig": "Retain NaN uncertainty and mark the fold invalid; never repair native NIG parameters"
+  },
+  "model_settings": {
+    "log_var_clamp": [-8.0, 8.0],
+    "sngp_num_features": 512,
+    "sngp_lengthscale": 2.0,
+    "sngp_ridge": 1.0,
+    "gpr_n_inducing": 512,
+    "gpr_sparse_epochs": 80,
+    "gpr_sparse_patience": 15,
+    "gpr_sparse_batch_size": 1024,
+    "gpr_jitter": 1e-6,
+    "beta_KL": 1.0
+  }
+}

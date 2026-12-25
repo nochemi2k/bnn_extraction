@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -16,6 +17,34 @@ sys.path.insert(0, str(ROOT / "code" / "external_validation"))
 from uq_remake.metrics.fold_metrics import evaluate_one_fold
 from evaluate import evaluate_all
 from verify import compare_file
+
+
+def verify_prediction_checksums() -> dict:
+    """Verify every distributed prediction against its immutable SHA-256 record."""
+    root = ROOT / "predictions"
+    entries = []
+    for line in (root / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            expected, relative = line.split(maxsplit=1)
+            entries.append((expected, relative.strip()))
+    if not entries:
+        raise ValueError("Prediction checksum inventory is empty")
+    listed = {relative for _, relative in entries}
+    if len(listed) != len(entries):
+        raise ValueError("Duplicate path in prediction checksum inventory")
+    observed = {str(path.relative_to(root)).replace("\\", "/")
+                for path in root.rglob("*.csv.gz")}
+    if observed != listed:
+        raise ValueError(f"Prediction inventory mismatch: missing={sorted(listed - observed)}, "
+                         f"unlisted={sorted(observed - listed)}")
+    for expected, relative in entries:
+        digest = hashlib.sha256()
+        with (root / relative).open("rb") as stream:
+            for block in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(block)
+        if digest.hexdigest() != expected:
+            raise ValueError(f"Prediction checksum mismatch: {relative}")
+    return {"prediction_checksums_verified": len(entries), "algorithm": "SHA-256"}
 
 
 def evaluate_stability() -> dict:
@@ -76,8 +105,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", choices=["stability_constants", "bigsoldb_v2_2", "liu_extraction", "all"], default="all")
     parser.add_argument("--from-predictions", action="store_true", help="explicitly select fixed-prediction evaluation")
+    parser.add_argument("--verify-prediction-checksums", action="store_true",
+                        help="verify all 20 distributed prediction files before metric evaluation")
     args = parser.parse_args()
     reports = []
+    if args.verify_prediction_checksums:
+        reports.append(verify_prediction_checksums())
     if args.dataset in ("stability_constants", "all"):
         reports.append(evaluate_stability())
     if args.dataset in ("bigsoldb_v2_2", "liu_extraction"):

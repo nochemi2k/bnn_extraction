@@ -1,0 +1,7 @@
+{
+ "seconds_total": 38.93,
+ "inference_atol": 1e-05,
+ "max_abs_y_pred_diff_overall": 4.6704101563932454e-07,
+ "n_folds_verified": 15,
+ "all_identity_ok": true
+}

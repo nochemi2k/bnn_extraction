@@ -1,0 +1,4 @@
+dataset,test_group_folds,historical_available_all_groups,historical_unavailable_all_groups,historical_availability_all_groups_pct,uncertainty_available_all_groups,uncertainty_availability_all_groups_pct,ge3_test_group_folds,historical_available_ge3_groups,historical_unavailable_ge3_groups,historical_availability_ge3_groups_pct,uncertainty_available_ge3_groups,uncertainty_availability_ge3_groups_pct
+stability_constants,7574,6877,697,90.79746501188275,7574,100.0,4008,3975,33,99.17664670658682,4008,100.0
+liu_extraction,455,455,0,100.0,455,100.0,455,455,0,100.0,455,100.0
+bigsoldb_v2_2,343,341,2,99.41690962099125,343,100.0,343,341,2,99.41690962099125,343,100.0
