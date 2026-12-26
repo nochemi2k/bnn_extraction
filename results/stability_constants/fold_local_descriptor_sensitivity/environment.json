@@ -1,0 +1,13 @@
+{
+  "role": "environment of the original 25-fit sensitivity run",
+  "python": "3.12.16",
+  "numpy": "1.26.4",
+  "pandas": "2.1.4",
+  "scipy": "1.17.1",
+  "scikit_learn": "1.3.2",
+  "torch": "2.14.1+cu130",
+  "rdkit": "2023.09.6",
+  "compute": "CUDA 13.0",
+  "fixed_prediction_verification_requires_torch": false,
+  "portable_training_entry_point": "code/analysis/fold_local_descriptor_sensitivity/train.py"
+}

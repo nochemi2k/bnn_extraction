@@ -13,4 +13,6 @@ Common scientific fields include:
 
 `stability_constants/applicability/fold*.csv.gz` contains the row-level applicability scores used by the stability/selectivity decision analyses. The principal stability predictions use the immutable model identifier `DS2_RDKIT_MLPENS5_HETERO`.
 
+`stability_constants/fold_local_descriptor_sensitivity/fold*.csv.gz` contains the corresponding outer-test predictions for the fixed-model descriptor-schema sensitivity analysis. These are a separate sensitivity variant, not replacements for the principal predictions.
+
 The CSV.GZ files, rather than plotting scripts, are the authoritative basis for independent visualizations and secondary analyses. `SHA256SUMS` covers every distributed prediction file.

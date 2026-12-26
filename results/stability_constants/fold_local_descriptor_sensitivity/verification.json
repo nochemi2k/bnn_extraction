@@ -1,0 +1,156 @@
+{
+  "status": "passed",
+  "route": "fixed_predictions",
+  "candidate": "DS2_RDKIT_MLPENS5_HETERO",
+  "scope": "five fixed outer folds; not model search or external validation",
+  "prediction_checks": {
+    "fold0": {
+      "selected_rdkit_n": 181,
+      "input_dim": 208,
+      "schema_hash": "4c9b6bd1a145beaf3cd4c7df48aa4ccba5e2ca1e630af51d53fdfb954b311d79",
+      "feature_columns_sha256": "e1de034e83f9ed215e99d6764302383a8509973417d6a1e8cf8eff87b7fa4517",
+      "strict_canonical_subset": true,
+      "preprocessor_valid": true,
+      "n_rows": 17705,
+      "original_row_alignment": true,
+      "prediction_integrity": true,
+      "headline_metrics": {
+        "row_rmse": 2.3177260188717073,
+        "pair_averaged_rmse_min3": 2.2290985116557387,
+        "picp90": 0.9038124823496188,
+        "ace_nine_level": 0.04690765320530922
+      },
+      "prediction_agreement": {
+        "pearson_r_y_pred": 0.9966323366112901,
+        "mean_abs_y_pred_change": 0.19666902114585524,
+        "retained_50pct_overlap_fraction": 0.9636240397650249
+      },
+      "max_abs_recomputed_metric_difference": 8.881784197001252e-16
+    },
+    "fold1": {
+      "selected_rdkit_n": 179,
+      "input_dim": 206,
+      "schema_hash": "df4399fc09ae398235d4afcb46f2aed2dd772a4d3830d92c57edf54d414cdd09",
+      "feature_columns_sha256": "03db5f4d258a5d30d80c856da3150ef66d5b38aaf218b3b822b63eeba887f0e5",
+      "strict_canonical_subset": true,
+      "preprocessor_valid": true,
+      "n_rows": 17705,
+      "original_row_alignment": true,
+      "prediction_integrity": true,
+      "headline_metrics": {
+        "row_rmse": 1.8291713410234658,
+        "pair_averaged_rmse_min3": 1.9272299758129932,
+        "picp90": 0.9030782264896922,
+        "ace_nine_level": 0.06122878031943265
+      },
+      "prediction_agreement": {
+        "pearson_r_y_pred": 0.9973431855501065,
+        "mean_abs_y_pred_change": 0.14669322569924514,
+        "retained_50pct_overlap_fraction": 0.9775192046995029
+      },
+      "max_abs_recomputed_metric_difference": 4.440892098500626e-16
+    },
+    "fold2": {
+      "selected_rdkit_n": 179,
+      "input_dim": 206,
+      "schema_hash": "035f8cf8460d4aaa72d3ad4fe14bd1b85a042a5b28bf13c51095ffbec15307f7",
+      "feature_columns_sha256": "53ec297a691d7f58fbc99b2c06b137856ef728e50aff301284edfcd3e75e8835",
+      "strict_canonical_subset": true,
+      "preprocessor_valid": true,
+      "n_rows": 17705,
+      "original_row_alignment": true,
+      "prediction_integrity": true,
+      "headline_metrics": {
+        "row_rmse": 2.028993089845165,
+        "pair_averaged_rmse_min3": 2.0404005415969366,
+        "picp90": 0.8633719288336628,
+        "ace_nine_level": 0.027572248893909444
+      },
+      "prediction_agreement": {
+        "pearson_r_y_pred": 0.9942436278228647,
+        "mean_abs_y_pred_change": 0.1866756858639032,
+        "retained_50pct_overlap_fraction": 0.9714188883868052
+      },
+      "max_abs_recomputed_metric_difference": 1.1102230246251565e-16
+    },
+    "fold3": {
+      "selected_rdkit_n": 181,
+      "input_dim": 208,
+      "schema_hash": "4c9b6bd1a145beaf3cd4c7df48aa4ccba5e2ca1e630af51d53fdfb954b311d79",
+      "feature_columns_sha256": "e1de034e83f9ed215e99d6764302383a8509973417d6a1e8cf8eff87b7fa4517",
+      "strict_canonical_subset": true,
+      "preprocessor_valid": true,
+      "n_rows": 17705,
+      "original_row_alignment": true,
+      "prediction_integrity": true,
+      "headline_metrics": {
+        "row_rmse": 2.2044865396242193,
+        "pair_averaged_rmse_min3": 2.1206942595310174,
+        "picp90": 0.9169161253883084,
+        "ace_nine_level": 0.07160877341617244
+      },
+      "prediction_agreement": {
+        "pearson_r_y_pred": 0.9952193381710894,
+        "mean_abs_y_pred_change": 0.17986781483661504,
+        "retained_50pct_overlap_fraction": 0.97356529597831
+      },
+      "max_abs_recomputed_metric_difference": 8.881784197001252e-16
+    },
+    "fold4": {
+      "selected_rdkit_n": 180,
+      "input_dim": 207,
+      "schema_hash": "e79a987f1bc82f13fe3cd618c27217557e40b4aeb31fd977baae65b1ee8dbbe0",
+      "feature_columns_sha256": "d016897eeb24bf954b0f43631a116142e636628a96b3c363e906909bbb9a43a6",
+      "strict_canonical_subset": true,
+      "preprocessor_valid": true,
+      "n_rows": 17705,
+      "original_row_alignment": true,
+      "prediction_integrity": true,
+      "headline_metrics": {
+        "row_rmse": 2.0064748363202938,
+        "pair_averaged_rmse_min3": 1.96834427543123,
+        "picp90": 0.887319966111268,
+        "ace_nine_level": 0.04257115064796508
+      },
+      "prediction_agreement": {
+        "pearson_r_y_pred": 0.9972207165397167,
+        "mean_abs_y_pred_change": 0.15780114340682536,
+        "retained_50pct_overlap_fraction": 0.9762765476728423
+      },
+      "max_abs_recomputed_metric_difference": 4.440892098500626e-16
+    }
+  },
+  "member_training_records": {
+    "n_members": 25,
+    "fixed_seeds_verified": true
+  },
+  "fold_mean_metrics": {
+    "row_rmse": 2.07737036513697,
+    "pair_averaged_rmse_min3": 2.0571535128055833,
+    "picp90": 0.8948997458345099,
+    "ace_nine_level": 0.04997772129655777,
+    "pearson_r_y_pred": 0.9961318409390134,
+    "mean_abs_y_pred_change": 0.17354137819048882,
+    "retained_50pct_overlap_fraction": 0.9724807953004971
+  },
+  "original_fold_mean_metrics": {
+    "row_rmse": 2.0878936493450295,
+    "pair_averaged_rmse_min3": 2.0780008409947177,
+    "picp90": 0.8941654899745834,
+    "ace_nine_level": 0.05088895164579997
+  },
+  "fold_local_minus_original": {
+    "row_rmse": -0.01052328420805937,
+    "pair_averaged_rmse_min3": -0.020847328189134373,
+    "picp90": 0.0007342558599264803,
+    "ace_nine_level": -0.0009112303492422036
+  },
+  "max_abs_recomputed_metric_difference": 8.881784197001252e-16,
+  "ordinary_metric_atol": 1e-10,
+  "legacy_extreme_relative_factor_policy": "rtol=1e-12 and atol=1e-10; absolute-only comparison is inappropriate",
+  "compact_bootstrap_rows": 180,
+  "bootstrap_recomputed": false,
+  "feature_reconstruction_requested": false,
+  "schema_selection_rebuilt": false,
+  "model_fits_rerun": false
+}

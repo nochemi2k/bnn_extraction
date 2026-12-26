@@ -291,7 +291,7 @@ def select_rdkit_descriptors(audit: dict[str, Any]) -> dict[str, Any]:
             "drop_duplicate_later_in_rdkit_order": True,
             "drop_extreme_abs_gt": FEATURE_ABS_MAX,
             "imputation": False,
-            "fit_on": "unique ligand SMILES in the research tables (not y, not test metrics)",
+            "fit_on": "concatenated research-table ligand_smiles columns with repeated rows retained (not y, not test metrics)",
             "drop_descriptors_by_test_performance": False,
         },
     }

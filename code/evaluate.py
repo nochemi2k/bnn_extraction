@@ -106,7 +106,7 @@ def main() -> None:
     parser.add_argument("--dataset", choices=["stability_constants", "bigsoldb_v2_2", "liu_extraction", "all"], default="all")
     parser.add_argument("--from-predictions", action="store_true", help="explicitly select fixed-prediction evaluation")
     parser.add_argument("--verify-prediction-checksums", action="store_true",
-                        help="verify all 20 distributed prediction files before metric evaluation")
+                        help="verify every distributed prediction file before metric evaluation")
     args = parser.parse_args()
     reports = []
     if args.verify_prediction_checksums:

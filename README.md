@@ -62,6 +62,7 @@ The quick-start command recomputes the principal metrics and bootstrap analyses 
 |---|---|
 | `python code/analysis/evaluate_nested_selection.py select` | Nested model selection from the packaged inner-fold records |
 | `python code/analysis/verify_nested_selection.py --skip-downstream` | Independent split and selection verification |
+| `python code/analysis/fold_local_descriptor_sensitivity/verify.py` | Fold-local descriptor-schema sensitivity from fixed predictions |
 | `python code/analysis/evaluate_structural_distinctness.py` | Structural strata and stratified predictive performance |
 | `python code/analysis/evaluate_source_heterogeneity.py` | Source-stratified metrics and matched-population contrasts |
 | `python code/analysis/evaluate_training_group_error.py evaluate` | Training-group error as an applicability criterion |

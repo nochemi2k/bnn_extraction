@@ -2,7 +2,7 @@
 
 These are canonical outputs for inspection and numerical comparison, not inputs that must be regenerated before use.
 
-- `stability_constants/`: cross-validated metrics, selected-model audit, stability/selectivity composition, downstream decision summaries, and `nested_selection/`.
+- `stability_constants/`: cross-validated metrics, selected-model audit, stability/selectivity composition, downstream decision summaries, `nested_selection/`, and the fixed-model `fold_local_descriptor_sensitivity/` analysis.
 - `bigsoldb_v2_2/`: fold metrics, uncertainty retention, conditional diagnostics, and bootstrap results.
 - `liu_extraction/`: principal evaluation outputs plus extraction-specific context and matched-condition analyses.
 - `cross_study/task_level_decision_value/`: group-level reliability, error-tolerance coverage, and factor-of-two analyses.
