@@ -1,6 +1,6 @@
 {
   "status": "complete",
-  "dataset": "lanthanide log separation factor",
+  "dataset": "liu_extraction log separation factor",
   "model_training_performed": false,
   "tanimoto": "1 minus maximum ligand-ECFP Tanimoto similarity to any outer-training ligand",
   "mahalanobis": "training-centroid Ledoit-Wolf distance in standardized joint ligand-RDKit + 21 condition + both-metal descriptor block; ECFP excluded",

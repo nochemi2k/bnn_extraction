@@ -16,7 +16,7 @@ sys.path.insert(0, str(REPOSITORY_ROOT / "code"))
 import torch  # before other numerical libraries on Windows
 
 from dataset_io import ensure_checkpoints, ensure_dataset
-from uq_remake.models.uq_tabular import aggregate_members, predict_hetero_mc
+from core.models.uq_tabular import aggregate_members, predict_hetero_mc
 from weight_io import FORMAT_VERSION, load_weight_checkpoint
 
 ENSEMBLE_FIELDS = [
@@ -77,7 +77,7 @@ def main() -> None:
     if not torch.cuda.is_available():
         raise RuntimeError("Numerical checkpoint verification requires the original CUDA inference protocol")
     result = {}
-    for dataset in ("bigsoldb", "lanthanide"):
+    for dataset in ("bigsoldb", "liu_extraction"):
         public = public_name(dataset)
         work = ensure_dataset(public) / "processed"
         weights = REPOSITORY_ROOT / "checkpoints"

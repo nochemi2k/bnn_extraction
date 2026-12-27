@@ -5,14 +5,14 @@
   "manuscript_modified": false,
   "acquisition": {
     "candidate_aggregation": "median observed target, mean prediction, mean row variance plus between-condition prediction variance",
-    "lanthanide": {
+    "liu_extraction": {
       "candidate": "unique ligand within fold and metal pair",
       "high_threshold": "y_true > 1; canonical and reversed orientations",
       "near_zero_threshold": "abs(y_true) < 1; canonical orientation only"
     },
     "bigsoldb": {
       "candidate": "unique solute within fold and solvent; temperatures aggregated",
-      "high_thresholds": "median logS > -2 (primary) and > -1 (stricter sensitivity)"
+      "high_thresholds": "median logS > -2 (stability_constants) and > -1 (stricter sensitivity)"
     },
     "eligibility": "more than one observed event per task",
     "k_grid": [
@@ -34,8 +34,8 @@
   },
   "task_domain": {
     "tasks": {
-      "primary": "metal_species_pair",
-      "lanthanide": "metal_pair",
+      "stability_constants": "metal_species_pair",
+      "liu_extraction": "metal_pair",
       "bigsoldb": "solvent_smiles"
     },
     "minimum_rows_per_task": 3,
@@ -43,9 +43,9 @@
     "retention": "lowest-mean-uncertainty 50 percent of whole tasks; task-equal mean RMSE; 200 random retentions"
   },
   "counts": {
-    "lanthanide_rows": 6298,
+    "liu_extraction_rows": 6298,
     "bigsoldb_rows": 119043,
-    "lanthanide_candidates": 4806,
+    "liu_extraction_candidates": 4806,
     "bigsoldb_candidates": 12640,
     "acquisition_task_metrics": 20826
   }

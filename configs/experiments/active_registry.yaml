@@ -5,7 +5,7 @@ metric_aggregation: fold_mean_plus_sd
 sd_definition: ddof_1
 n_outer_folds: 5
 fold_assignment: ligand_disjoint
-workhorse_model_id: DS2_RDKIT_MLPENS5_HETERO
+selected_model_model_id: DS2_RDKIT_MLPENS5_HETERO
 chemprop_mc_dropout: excluded
 exact_gpr: computationally_infeasible
 models:

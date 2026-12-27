@@ -2,7 +2,7 @@
 
 No training, model selection, raw-data access, plotting, or manuscript generation
 is performed. BigSolDB inference uses row RMSE with solute-cluster bootstrap;
-lanthanide inference uses MoP RMSE with metal-pair-cluster bootstrap. Intervals
+liu_extraction inference uses MoP RMSE with metal-pair-cluster bootstrap. Intervals
 condition on the fixed selected sets and do not include retraining variability.
 """
 from __future__ import annotations
@@ -17,7 +17,7 @@ from common import (
     BIGSOLDB_BOOTSTRAP_SEED,
     BOOTSTRAP_REPLICATES,
     FOLDS,
-    LANTHANIDE_MOP_BOOTSTRAP_SEED,
+    LIU_EXTRACTION_MOP_BOOTSTRAP_SEED,
     PACKAGE_ROOT,
     RANDOM_REPEATS,
     RANDOM_SEED_BASE,
@@ -233,7 +233,7 @@ def retention_analysis(
                         row[f"n_{group}_groups_used"] = count
                     detailed_rows.append(row)
         for comparator in comparators:
-            cluster_names = [cluster, "ligand_id"] if dataset == "lanthanide" else [cluster]
+            cluster_names = [cluster, "ligand_id"] if dataset == "liu_extraction" else [cluster]
             for cluster_name in cluster_names:
                 if cluster_name == "ligand_id" and comparator != "random":
                     continue
@@ -305,7 +305,7 @@ def make_selections(frames: list[pd.DataFrame]) -> dict[float, list[dict[str, li
     for retention in RETENTIONS:
         fold_selections = []
         for fold_number, frame in enumerate(frames):
-            current = {strategy: [selected_at(order_frame(frame, strategy, "lanthanide"), retention)] for strategy in STRATEGIES if strategy != "random"}
+            current = {strategy: [selected_at(order_frame(frame, strategy, "liu_extraction"), retention)] for strategy in STRATEGIES if strategy != "random"}
             current["random"] = [selected_at(order, retention) for order in random_orders[fold_number]]
             fold_selections.append(current)
         selections[retention] = fold_selections
@@ -386,7 +386,7 @@ def mop_bootstrap_contrast(fold_selections: list[dict], frames: list[pd.DataFram
     point = weighted_contrast(u_arrays, c_arrays, weights)
     if not np.isfinite(point):
         raise ValueError("Undefined full-sample MoP contrast")
-    rng = np.random.default_rng(LANTHANIDE_MOP_BOOTSTRAP_SEED + int(retention * 1000) + 100 * COMPARATORS.index(comparator))
+    rng = np.random.default_rng(LIU_EXTRACTION_MOP_BOOTSTRAP_SEED + int(retention * 1000) + 100 * COMPARATORS.index(comparator))
     boot = np.empty(BOOTSTRAP_REPLICATES, dtype=float)
     rejected = 0
     for replicate in range(BOOTSTRAP_REPLICATES):
@@ -426,8 +426,8 @@ def common_eligibility_half(fold_selections: list[dict], frames: list[pd.DataFra
     return pd.DataFrame(rows)
 
 
-def evaluate_lanthanide(frames: list[pd.DataFrame], out: Path) -> None:
-    validate_prediction_indices("lanthanide", frames)
+def evaluate_liu_extraction(frames: list[pd.DataFrame], out: Path) -> None:
+    validate_prediction_indices("liu_extraction", frames)
     main_out = out / "main_text_evaluation"
     distance_out = out / "distance_retention"
     mop_out = out / "mop_inference"
@@ -436,7 +436,7 @@ def evaluate_lanthanide(frames: list[pd.DataFrame], out: Path) -> None:
     full_rows, baseline_rows = [], []
     for fold, frame in zip(FOLDS, frames):
         if not np.isfinite(frame[["y_pred", "sigma_total", "dummy_pred", "tanimoto_nn_distance", "mahalanobis_feature_centroid"]]).all().all() or not (frame["sigma_total"] > 0).all():
-            raise ValueError(f"Lanthanide {fold}: invalid prediction, uncertainty, or distance")
+            raise ValueError(f"Liu extraction {fold}: invalid prediction, uncertainty, or distance")
         full_rows.append({"fold_id": fold, **full_metrics(frame, [("metal_pair", 3), ("condition_id", 1), ("ligand_id", 3)])})
         baseline_rows.append({
             "fold_id": fold, "n_rows": len(frame), "row_rmse": rmse(frame, "dummy_pred"), "row_mae": mae(frame, "dummy_pred"),
@@ -448,7 +448,7 @@ def evaluate_lanthanide(frames: list[pd.DataFrame], out: Path) -> None:
     full.to_csv(main_out / "full_metrics_by_fold.csv", index=False)
     baseline.to_csv(main_out / "dummy_baseline_by_fold.csv", index=False)
     retention = retention_analysis(
-        frames, "lanthanide", "condition_id", [("metal_pair", 3), ("condition_id", 1), ("ligand_id", 3)],
+        frames, "liu_extraction", "condition_id", [("metal_pair", 3), ("condition_id", 1), ("ligand_id", 3)],
         ["random"], main_out,
     )
     grouped_diagnostics(
@@ -457,7 +457,7 @@ def evaluate_lanthanide(frames: list[pd.DataFrame], out: Path) -> None:
     )
     metrics = ["row_rmse", "row_mae", "metal_pair_balanced_rmse", "condition_id_balanced_rmse", "ligand_id_balanced_rmse", "picp_90", "mean_interval_width_90", "median_interval_width_90", "interval_score_90"]
     write_json(main_out / "main_text_summary.json", {
-        "status": "complete", "dataset": "lanthanide log separation factor", "n_rows": sum(len(frame) for frame in frames),
+        "status": "complete", "dataset": "liu_extraction log separation factor", "n_rows": sum(len(frame) for frame in frames),
         "full_model": summarize_folds(full, metrics),
         "training_metal_pair_mean_dummy": summarize_folds(baseline, ["row_rmse", "row_mae", "metal_pair_balanced_rmse", "condition_id_balanced_rmse"]),
         **retention,
@@ -469,7 +469,7 @@ def evaluate_lanthanide(frames: list[pd.DataFrame], out: Path) -> None:
     })
 
     distance_result = retention_analysis(
-        frames, "lanthanide", "condition_id", [("metal_pair", 3), ("condition_id", 1), ("ligand_id", 3)],
+        frames, "liu_extraction", "condition_id", [("metal_pair", 3), ("condition_id", 1), ("ligand_id", 3)],
         list(COMPARATORS), distance_out,
     )
     score_rows = [{
@@ -480,7 +480,7 @@ def evaluate_lanthanide(frames: list[pd.DataFrame], out: Path) -> None:
     } for fold, frame in zip(FOLDS, frames)]
     pd.DataFrame(score_rows).to_csv(distance_out / "distance_score_ranges.csv", index=False)
     write_json(distance_out / "distance_retention_summary.json", {
-        "status": "complete", "dataset": "lanthanide log separation factor", "model_training_performed": False,
+        "status": "complete", "dataset": "liu_extraction log separation factor", "model_training_performed": False,
         "tanimoto": "1 minus maximum ligand-ECFP Tanimoto similarity to any outer-training ligand",
         "mahalanobis": "training-centroid Ledoit-Wolf distance in standardized joint ligand-RDKit + 21 condition + both-metal descriptor block; ECFP excluded",
         **distance_result,
@@ -503,25 +503,25 @@ def evaluate_lanthanide(frames: list[pd.DataFrame], out: Path) -> None:
     common.to_csv(mop_out / "common_eligibility_by_fold.csv", index=False)
     common.groupby("strategy")["common_mop_rmse"].agg(["mean", "std"]).reset_index().to_csv(mop_out / "common_eligibility_summary.csv", index=False)
     write_json(mop_out / "mop_inference_summary.json", {
-        "status": "complete", "dataset": "lanthanide log separation factor",
+        "status": "complete", "dataset": "liu_extraction log separation factor",
         "metric": "per-metal-pair RMSE then unweighted mean; minimum three retained rows per pair",
         "bootstrap": bootstrap_rows, "common_eligibility_half_retention": common.to_dict(orient="records"),
-        "bootstrap_seed": LANTHANIDE_MOP_BOOTSTRAP_SEED, "random_repeats": RANDOM_REPEATS,
+        "bootstrap_seed": LIU_EXTRACTION_MOP_BOOTSTRAP_SEED, "random_repeats": RANDOM_REPEATS,
         "model_training_performed": False,
     })
-    print("Lanthanide fixed-prediction evaluation complete", flush=True)
+    print("Liu extraction fixed-prediction evaluation complete", flush=True)
 
 
 def evaluate_all(output: Path, dataset: str = "all") -> None:
     if dataset in ("bigsoldb", "all"):
         evaluate_bigsoldb(load_fixed_predictions("bigsoldb"), output / "bigsoldb")
-    if dataset in ("lanthanide", "all"):
-        evaluate_lanthanide(load_fixed_predictions("lanthanide"), output / "lanthanide")
+    if dataset in ("liu_extraction", "all"):
+        evaluate_liu_extraction(load_fixed_predictions("liu_extraction"), output / "liu_extraction")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("dataset", choices=["bigsoldb", "lanthanide", "all"], default="all", nargs="?")
+    parser.add_argument("dataset", choices=["bigsoldb", "liu_extraction", "all"], default="all", nargs="?")
     parser.add_argument("--output", type=Path, default=REPOSITORY_ROOT / "results" / "reproduction" / "external_validation")
     args = parser.parse_args()
     evaluate_all(args.output, args.dataset)

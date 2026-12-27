@@ -27,11 +27,11 @@ from rdkit.Chem import rdFingerprintGenerator  # noqa: E402
 from sklearn.covariance import LedoitWolf  # noqa: E402
 from sklearn.model_selection import GroupKFold, GroupShuffleSplit  # noqa: E402
 
-from uq_remake.data.feature_schema import PINNED_RDKIT_VERSIONS, rdkit_selected_descriptor_names  # noqa: E402
-from uq_remake.data.rdkit_features import preprocess_fold, rdkit_descriptor_vector  # noqa: E402
-from uq_remake.models.uq_tabular import aggregate_members, predict_hetero_mc, train_hetero_mlp  # noqa: E402
-import uq_remake.models.uq_tabular as uq_mod  # noqa: E402
-from uq_remake.training.protocol import load_active_grid_cfg, load_shared_cfg, model_seed, seed_everything  # noqa: E402
+from core.data.feature_schema import PINNED_RDKIT_VERSIONS, rdkit_selected_descriptor_names  # noqa: E402
+from core.data.rdkit_features import preprocess_fold, rdkit_descriptor_vector  # noqa: E402
+from core.models.uq_tabular import aggregate_members, predict_hetero_mc, train_hetero_mlp  # noqa: E402
+import core.models.uq_tabular as uq_mod  # noqa: E402
+from core.training.protocol import load_active_grid_cfg, load_shared_cfg, model_seed, seed_everything  # noqa: E402
 
 TARGET = "LogS(mol/L)"
 GROUP_KEYS = ["solute_smiles", "solvent_smiles", "Temperature_K", "Source", "solid_form_label"]

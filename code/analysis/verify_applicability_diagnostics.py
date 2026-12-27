@@ -64,7 +64,7 @@ def main():
     checks.append({"check": "real_decision_group_identifiers", "passed": pair_unique and fewer_groups and group_counts_ok,
                    "details": {"pair_id_unique_per_row": pair_unique, "eligible_not_above_group_count": group_counts_ok}})
 
-    reference_metrics = pd.read_csv(REFERENCE / "recomputed_primary_metrics.csv")
+    reference_metrics = pd.read_csv(REFERENCE / "recomputed_stability_constants_metrics.csv")
     difference = numeric_difference(metrics, reference_metrics,
         ["row_rmse", "row_mae", "picp90", "ace_nine_level", "pair_averaged_rmse_min3"])
     mean = metrics["pair_averaged_rmse_min3"].mean()
@@ -81,9 +81,9 @@ def main():
                    "details": {"ace_fold_mean": ace_mean, "ace_fold_sd": ace_sd,
                                "signed_coverage_separately_labelled": signed_label}})
 
-    reference_bootstrap = pd.read_csv(REFERENCE / "recomputed_canonical_primary_bootstrap.csv")
+    reference_bootstrap = pd.read_csv(REFERENCE / "recomputed_stability_constants_bootstrap.csv")
     public_bootstrap = pd.read_csv(CANONICAL / "molecular_entity_bootstrap_contrasts.csv")
-    public_bootstrap = public_bootstrap[public_bootstrap["dataset"] == "primary"].drop(columns="cluster_unit")
+    public_bootstrap = public_bootstrap[public_bootstrap["dataset"] == "stability_constants"].drop(columns="cluster_unit")
     keys = ["dataset", "coverage", "uncertainty_method", "comparator", "metric"]
     joined_boot = reference_bootstrap.merge(public_bootstrap, on=keys, suffixes=("_reference", "_public"),
                                             validate="one_to_one")
@@ -136,18 +136,18 @@ def main():
                    "details": {"max_public_reference_difference": boot_max,
                                "task_equal_rmse_difference": rmse_row["difference_uncertainty_minus_comparator"]}})
 
-    reference_retention = pd.read_csv(REFERENCE / "corrected_primary_group_retention.csv")
-    reference_factor = pd.read_csv(REFERENCE / "corrected_primary_factor_two.csv")
+    reference_retention = pd.read_csv(REFERENCE / "stability_constants_group_retention.csv")
+    reference_factor = pd.read_csv(REFERENCE / "stability_constants_factor_two.csv")
     structural = pd.read_csv(STRUCTURAL / "structural_stratified_retention.csv")
-    reference_structural = pd.read_csv(REFERENCE / "corrected_structural_retention.csv")
+    reference_structural = pd.read_csv(REFERENCE / "structural_retention.csv")
     reference_differences = {
-        "recomputed_primary_metrics.csv": difference,
-        "recomputed_canonical_primary_bootstrap.csv": boot_max,
-        "corrected_primary_group_retention.csv": numeric_difference(retention, reference_retention,
+        "recomputed_stability_constants_metrics.csv": difference,
+        "recomputed_stability_constants_bootstrap.csv": boot_max,
+        "stability_constants_group_retention.csv": numeric_difference(retention, reference_retention,
             ["n_groups", "n_retained", "uncertainty_rmse", "random_rmse"]),
-        "corrected_primary_factor_two.csv": numeric_difference(factor, reference_factor,
+        "stability_constants_factor_two.csv": numeric_difference(factor, reference_factor,
             ["n_groups", "n_retained", "uncertainty_rmse", "random_rmse", "uncertainty_factor_two_pct"]),
-        "corrected_structural_retention.csv": numeric_difference(structural, reference_structural,
+        "structural_retention.csv": numeric_difference(structural, reference_structural,
             ["n_units", "n_retained", "uncertainty_rmse_50", "random_rmse_50"]),
     }
     checks.append({"check": "five_packaged_references", "passed": max(reference_differences.values()) <= 1e-10,

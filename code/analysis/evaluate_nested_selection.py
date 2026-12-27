@@ -186,7 +186,7 @@ def command_select(args) -> None:
 
 
 def row_metrics(frame: pd.DataFrame) -> dict:
-    from uq_remake.metrics.uq_metrics import adaptive_calibration_error, interval_coverage
+    from core.metrics.uq_metrics import adaptive_calibration_error, interval_coverage
     y = frame["y_true"].to_numpy(float)
     pred = frame["y_pred"].to_numpy(float)
     sigma = frame["sigma_total"].to_numpy(float)
@@ -226,13 +226,13 @@ def pair_metrics(frame: pd.DataFrame) -> dict:
 
 def load_training_stack():
     import torch
-    from uq_remake.data.build_ds2 import build_ds2_rdkit_matrix
-    from uq_remake.data.rdkit_features import fit_fold_preprocessor, transform_with_preprocessor
-    from uq_remake.models.sngp import predict_sngp, train_sngp
-    from uq_remake.models.gpr import predict_sparse_gpr, train_sparse_gpr
-    from uq_remake.models.variational_bnn import predict_variational_bnn, train_variational_bnn
-    import uq_remake.models.uq_tabular as tabular
-    from uq_remake.training.protocol import load_active_grid_cfg, load_shared_cfg, model_seed, seed_everything
+    from core.data.build_ds2 import build_ds2_rdkit_matrix
+    from core.data.rdkit_features import fit_fold_preprocessor, transform_with_preprocessor
+    from core.models.sngp import predict_sngp, train_sngp
+    from core.models.gpr import predict_sparse_gpr, train_sparse_gpr
+    from core.models.variational_bnn import predict_variational_bnn, train_variational_bnn
+    import core.models.uq_tabular as tabular
+    from core.training.protocol import load_active_grid_cfg, load_shared_cfg, model_seed, seed_everything
     return locals()
 
 
@@ -283,8 +283,8 @@ def fit_predict_candidate(candidate, cfg, stack, ds2, fit_idx, es_idx, query_idx
         if key in grid:
             local[key] = grid[key]
     if kind == "DMPNN_EVID":
-        from uq_remake.data.build_ds2 import chemprop_ds2_feature_frame, write_chemprop_ds2_csvs
-        from uq_remake.models.chemprop_dmpnn import predict_dmpnn_evidential_uq, train_dmpnn_point
+        from core.data.build_ds2 import chemprop_ds2_feature_frame, write_chemprop_ds2_csvs
+        from core.models.chemprop_dmpnn import predict_dmpnn_evidential_uq, train_dmpnn_point
         seed = seed_for(0)
         work = work_root / "chemprop" / f"outer{outer}_inner{inner}" / candidate
         work.mkdir(parents=True, exist_ok=True)
@@ -455,7 +455,7 @@ def verify_reuse(outer: int) -> dict:
             ds2.iloc[np.asarray(split["test_idx"], dtype=int)]["selectivity_logK"].to_numpy(float), rtol=0, atol=1e-8)),
         "checkpoint_meta": [],
     }
-    from uq_remake.training.protocol import load_active_grid_cfg, model_seed
+    from core.training.protocol import load_active_grid_cfg, model_seed
     grid = load_active_grid_cfg()
     for member in range(5):
         path = ROOT / "checkpoints" / "stability_constants" / f"fold{outer}" / f"member_{member}" / "meta.json"

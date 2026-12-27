@@ -1,6 +1,6 @@
 """Evaluate task-level domain value with matched coverage and error-tolerance protocols.
 
-Uses all saved held-out predictions. Lanthanide distance scores are recomputed with the
+Uses all saved held-out predictions. Liu extraction distance scores are recomputed with the
 validated protocol; no model is trained and no earlier result file is modified.
 """
 from __future__ import annotations
@@ -26,7 +26,7 @@ METHODS = ("uncertainty_mean", "uncertainty_rms", "tanimoto", "mahalanobis", "ra
 def read_external(dataset: str, required: set[str]) -> pd.DataFrame:
     """Read canonical enriched predictions from the external-validation release."""
     frames = []
-    folder = ROOT / "predictions" / ({"bigsoldb": "bigsoldb_v2_2", "lanthanide": "liu_extraction"}[dataset])
+    folder = ROOT / "predictions" / ({"bigsoldb": "bigsoldb_v2_2", "liu_extraction": "liu_extraction"}[dataset])
     for fold in FOLDS:
         path = folder / f"{fold}.csv.gz"
         frame = pd.read_csv(path)
@@ -55,9 +55,9 @@ def load_bigsoldb() -> pd.DataFrame:
     )
 
 
-def load_lanthanide() -> pd.DataFrame:
+def load_liu_extraction() -> pd.DataFrame:
     return read_external(
-        "lanthanide",
+        "liu_extraction",
         {
             "pair_id", "metal_pair", "y_true", "y_pred", "sigma_total",
             "tanimoto_nn_distance", "mahalanobis_feature_centroid",
@@ -379,10 +379,10 @@ def bootstrap_fixed_contrasts(tasks: pd.DataFrame, separation: bool) -> pd.DataF
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    primary = make_task_table(load_primary(), "primary", "metal_species_pair", True)
-    lanthanide = make_task_table(load_lanthanide(), "lanthanide", "metal_pair", True)
+    stability_constants = make_task_table(load_primary(), "stability_constants", "metal_species_pair", True)
+    liu_extraction = make_task_table(load_liu_extraction(), "liu_extraction", "metal_pair", True)
     bigsoldb = make_task_table(load_bigsoldb(), "bigsoldb", "solvent_smiles", False)
-    dataset_frames = {"primary": primary, "lanthanide": lanthanide, "bigsoldb": bigsoldb}
+    dataset_frames = {"stability_constants": stability_constants, "liu_extraction": liu_extraction, "bigsoldb": bigsoldb}
     tasks = pd.concat(dataset_frames.values(), ignore_index=True)
     tasks.to_csv(OUT / "task_scores.csv", index=False)
 
@@ -414,7 +414,7 @@ def main() -> None:
         "source": "all saved held-out predictions from five folds; no retraining",
         "canonical_results_modified": False,
         "manuscript_modified": False,
-        "task_definition": {"primary": "metal_species_pair", "lanthanide": "metal_pair", "bigsoldb": "solvent_smiles"},
+        "task_definition": {"stability_constants": "metal_species_pair", "liu_extraction": "metal_pair", "bigsoldb": "solvent_smiles"},
         "minimum_rows_per_task": 3,
         "methods": {
             "uncertainty_mean": "ascending arithmetic task mean of sigma_total",

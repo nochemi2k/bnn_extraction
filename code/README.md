@@ -17,13 +17,13 @@ Dataset names are `stability_constants`, `bigsoldb_v2_2`, and `liu_extraction`. 
 | Path | Contents |
 |---|---|
 | `prepare_data.py`, `train.py`, `evaluate.py` | Public command-line entry points |
-| `uq_remake/data/prepare_data.py` | Stability-constant/selectivity source curation and research-table construction |
-| `uq_remake/data/rdkit_features.py` | RDKit descriptor generation |
-| `uq_remake/models/uq_tabular.py` | Heteroscedastic and Monte Carlo dropout tabular models |
-| `uq_remake/training/` | Fixed training protocol, seeds, historical grid execution, and model audit |
-| `uq_remake/metrics/` | Point, uncertainty, interval, fold, and cross-validation metric definitions |
+| `core/data/prepare_data.py` | Stability-constant/selectivity source curation and research-table construction |
+| `core/data/rdkit_features.py` | RDKit descriptor generation |
+| `core/models/uq_tabular.py` | Heteroscedastic and Monte Carlo dropout tabular models |
+| `core/training/` | Fixed training protocol, seeds, historical grid execution, and model audit |
+| `core/metrics/` | Point, uncertainty, interval, fold, and cross-validation metric definitions |
 | `external_validation/bigsoldb.py` | BigSolDB preparation, training, and inference adapter |
-| `external_validation/lanthanide.py` | Liu extraction preparation, training, and inference adapter |
+| `external_validation/liu_extraction.py` | Liu extraction preparation, training, and inference adapter |
 | `external_validation/evaluate.py` | Fixed-prediction evaluation for the two external case studies |
 | `analysis/applicability_common.py` | Shared applicability and retention helpers |
 

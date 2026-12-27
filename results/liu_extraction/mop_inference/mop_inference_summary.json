@@ -1,6 +1,6 @@
 {
   "status": "complete",
-  "dataset": "lanthanide log separation factor",
+  "dataset": "liu_extraction log separation factor",
   "metric": "per-metal-pair RMSE then unweighted mean; minimum three retained rows per pair",
   "bootstrap": [
     {

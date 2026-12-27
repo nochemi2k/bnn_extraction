@@ -18,14 +18,14 @@ def main() -> None:
     args, extra = parser.parse_known_args()
     dataset = ensure_dataset(args.dataset)
     if args.dataset == "stability_constants":
-        target = ROOT / "code" / "uq_remake" / "data" / "prepare_data.py"
+        target = ROOT / "code" / "core" / "data" / "prepare_data.py"
         sys.argv = [str(target), *(["--verify"] if args.verify else []), *extra]
         if args.verify or args.rebuild:
             runpy.run_path(str(target), run_name="__main__")
         else:
             print(f"Dataset ready: {dataset}")
     elif args.rebuild:
-        name = "bigsoldb.py" if args.dataset == "bigsoldb_v2_2" else "lanthanide.py"
+        name = "bigsoldb.py" if args.dataset == "bigsoldb_v2_2" else "liu_extraction.py"
         target = ROOT / "code" / "external_validation" / name
         sys.argv = [str(target), "prepare", *extra]
         runpy.run_path(str(target), run_name="__main__")

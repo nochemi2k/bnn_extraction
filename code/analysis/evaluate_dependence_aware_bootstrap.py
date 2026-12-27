@@ -1,7 +1,7 @@
 """Dependence-aware bootstrap checks for the fixed retention analyses.
 
 Whole prediction groups are resampled for group-wise retention. Ligands are
-resampled for the primary and Liu ligand-disjoint row-retention analyses. All
+resampled for the stability_constants and Liu ligand-disjoint row-retention analyses. All
 selected sets and model predictions remain fixed; no training is performed.
 """
 from __future__ import annotations
@@ -19,9 +19,9 @@ FOLDS = [f"fold{i}" for i in range(5)]
 N_BOOT = 2000
 N_RANDOM = 20
 MIN_PAIR_ROWS = 3
-PRIMARY_DIR = ROOT / "predictions" / "stability_constants" / "applicability"
+STABILITY_CONSTANTS_DIR = ROOT / "predictions" / "stability_constants" / "applicability"
 LIU_PRED = ROOT / "predictions" / "liu_extraction"
-PRIMARY_SCORES = {
+STABILITY_CONSTANTS_SCORES = {
     "uncertainty": "sigma_total",
     "euclidean": "euclidean_feature_median",
     "mahalanobis": "mahalanobis_feature_centroid",
@@ -47,13 +47,13 @@ def deterministic_order(frame: pd.DataFrame, score: str, identifier: str) -> pd.
     return frame.sort_values([score, identifier], ascending=[True, True], kind="stable")
 
 
-def primary_selections() -> dict[str, dict[str, list[pd.DataFrame]]]:
+def stability_constants_selections() -> dict[str, dict[str, list[pd.DataFrame]]]:
     rng = np.random.default_rng(0)
     selections = {}
     for fold in FOLDS:
-        frame = pd.read_csv(PRIMARY_DIR / f"{fold}.csv.gz")
+        frame = pd.read_csv(STABILITY_CONSTANTS_DIR / f"{fold}.csv.gz")
         current = {name: [half(deterministic_order(frame, score, "record_id"))]
-                   for name, score in PRIMARY_SCORES.items()}
+                   for name, score in STABILITY_CONSTANTS_SCORES.items()}
         current["random"] = [half(frame.iloc[rng.permutation(len(frame))]) for _ in range(N_RANDOM)]
         selections[fold] = current
     return selections
@@ -224,10 +224,10 @@ def validate_liu(result: pd.DataFrame) -> None:
             raise ValueError(f"Liu contrast replication failed for {row.comparator}")
 
 
-def primary_matched_summary(selections: dict) -> pd.DataFrame:
+def stability_constants_matched_summary(selections: dict) -> pd.DataFrame:
     """Summarize each criterion on the common deterministic-pair population."""
     rows = []
-    for method in (*PRIMARY_SCORES, "random"):
+    for method in (*STABILITY_CONSTANTS_SCORES, "random"):
         fold_values = []
         for fold in FOLDS:
             current = selections[fold]
@@ -243,7 +243,7 @@ def primary_matched_summary(selections: dict) -> pd.DataFrame:
                 n = np.stack([array[1] for array in arrays], axis=2)
             fold_values.append(weighted_mop(sse, n, np.ones(len(ligands))))
         rows.append({
-            "dataset": "primary", "population": "matched", "criterion": method,
+            "dataset": "stability_constants", "population": "matched", "criterion": method,
             "rmse": float(np.mean(fold_values)), "rmse_fold_sd": float(np.std(fold_values, ddof=1)),
             "n_common_pairs_mean": float(np.mean([len(common_pairs(selections[fold])) for fold in FOLDS])),
         })
@@ -293,35 +293,35 @@ def group_bootstrap() -> pd.DataFrame:
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    primary = primary_selections()
-    primary_matched = row_bootstrap(primary, "primary", CONTRASTS, "matched", "metal_species_pair", "ligand_smiles")
-    primary_free = row_bootstrap(primary, "primary", (("uncertainty", "random"),), "free",
+    stability_constants = stability_constants_selections()
+    stability_constants_matched = row_bootstrap(stability_constants, "stability_constants", CONTRASTS, "matched", "metal_species_pair", "ligand_smiles")
+    stability_constants_free = row_bootstrap(stability_constants, "stability_constants", (("uncertainty", "random"),), "free",
                                  "metal_species_pair", "ligand_smiles")
-    primary_result = pd.concat([primary_matched, primary_free], ignore_index=True)
-    validate_primary(primary_result, primary)
-    primary_result.to_csv(OUT / "primary_ligand_bootstrap.csv", index=False)
-    primary_matched_summary(primary).to_csv(OUT / "primary_matched_population_summary.csv", index=False)
+    stability_constants_result = pd.concat([stability_constants_matched, stability_constants_free], ignore_index=True)
+    validate_primary(stability_constants_result, stability_constants)
+    stability_constants_result.to_csv(OUT / "stability_constants_ligand_bootstrap.csv", index=False)
+    stability_constants_matched_summary(stability_constants).to_csv(OUT / "stability_constants_matched_population_summary.csv", index=False)
 
     liu = liu_selections()
-    liu_result = row_bootstrap(liu, "lanthanide", (("uncertainty", "random"), ("uncertainty", "tanimoto"),
+    liu_result = row_bootstrap(liu, "liu_extraction", (("uncertainty", "random"), ("uncertainty", "tanimoto"),
                                                     ("uncertainty", "mahalanobis")),
                                "free", "metal_pair", "ligand_id")
     validate_liu(liu_result)
-    liu_result.to_csv(OUT / "lanthanide_ligand_bootstrap.csv", index=False)
+    liu_result.to_csv(OUT / "liu_extraction_ligand_bootstrap.csv", index=False)
 
     group_result = group_bootstrap()
     group_result.to_csv(OUT / "group_cluster_bootstrap.csv", index=False)
     protocol = {
         "status": "complete", "bootstrap_replicates": N_BOOT,
-        "primary": "ligand clusters within outer folds; fixed selected sets; free and matched populations at 50% retention",
-        "lanthanide": "ligand clusters within outer folds; fixed selected sets; own eligible-pair populations at 50% retention",
+        "stability_constants": "ligand clusters within outer folds; fixed selected sets; free and matched populations at 50% retention",
+        "liu_extraction": "ligand clusters within outer folds; fixed selected sets; own eligible-pair populations at 50% retention",
         "group_wise": "prediction groups resampled with replacement within folds; rankings and retained halves recomputed; random half redrawn",
         "interval": "percentile 95% interval; negative first-minus-comparator differences favor the first method",
         "model_training_performed": False, "canonical_results_modified": False,
     }
     (OUT / "protocol.json").write_text(json.dumps(protocol, indent=2), encoding="utf-8")
     print("Primary matched-population intervals:")
-    print(primary_matched[["first", "comparator", "difference_first_minus_comparator", "ci95_low", "ci95_high"]].to_string(index=False))
+    print(stability_constants_matched[["first", "comparator", "difference_first_minus_comparator", "ci95_low", "ci95_high"]].to_string(index=False))
     print("\nLiu ligand-cluster intervals:")
     print(liu_result[["comparator", "difference_first_minus_comparator", "ci95_low", "ci95_high"]].to_string(index=False))
     print("\nGroup-cluster intervals:")

@@ -56,7 +56,7 @@ def liu_matrix(cohort, cache):
     cache.parent.mkdir(parents=True, exist_ok=True)
     if cache.exists():
         return np.load(cache)
-    from lanthanide import feature_blocks, load_historical, pair_feature_matrix
+    from liu_extraction import feature_blocks, load_historical, pair_feature_matrix
     source = load_historical(ROOT / "data" / "liu_extraction" / "raw" / "au2c00122_si_002.xlsx")
     _, metal_columns, feature_columns = feature_blocks(source)
     matrix = pair_feature_matrix(cohort, source, feature_columns, metal_columns).astype(np.float32)
@@ -65,7 +65,7 @@ def liu_matrix(cohort, cache):
 
 
 def liu_nn_similarity(cohort, training_idx, query_idx, cache):
-    from lanthanide import tanimoto_nn_distances
+    from liu_extraction import tanimoto_nn_distances
     matrix = liu_matrix(cohort, cache)
     pairs = cohort.reset_index(drop=True).copy()
     pairs["row_index"] = np.arange(len(pairs))

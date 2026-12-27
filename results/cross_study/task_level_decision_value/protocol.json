@@ -4,8 +4,8 @@
   "canonical_results_modified": false,
   "manuscript_modified": false,
   "task_definition": {
-    "primary": "metal_species_pair",
-    "lanthanide": "metal_pair",
+    "stability_constants": "metal_species_pair",
+    "liu_extraction": "metal_pair",
     "bigsoldb": "solvent_smiles"
   },
   "minimum_rows_per_task": 3,
@@ -46,8 +46,8 @@
     ]
   },
   "counts": {
-    "primary": 4008,
-    "lanthanide": 455,
+    "stability_constants": 4008,
+    "liu_extraction": 455,
     "bigsoldb": 343
   }
 }

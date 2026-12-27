@@ -2,9 +2,9 @@ dataset,population,first,comparator,difference_first_minus_comparator,ci95_low,c
 bigsoldb,whole_group_retention,uncertainty_mean,random,-0.03854397027338885,-0.07521633569314091,-0.00205489642453699,prediction_group_within_fold,2000,2000,0
 bigsoldb,whole_group_retention,uncertainty_mean,tanimoto,-0.0313364726328309,-0.07026162022371495,0.011990106404699741,prediction_group_within_fold,2000,2000,0
 bigsoldb,whole_group_retention,uncertainty_mean,mahalanobis,-0.03837542057525678,-0.07684088615901741,-0.00034750537658416106,prediction_group_within_fold,2000,2000,0
-lanthanide,whole_group_retention,uncertainty_mean,random,-0.20165863378508148,-0.2472917716127061,-0.161500791563429,prediction_group_within_fold,2000,2000,0
-lanthanide,whole_group_retention,uncertainty_mean,tanimoto,-0.16408532780451474,-0.2110438453476342,-0.12936746741627228,prediction_group_within_fold,2000,2000,0
-lanthanide,whole_group_retention,uncertainty_mean,mahalanobis,-0.20806157677273956,-0.24287136937118034,-0.16320464052884337,prediction_group_within_fold,2000,2000,0
-primary,whole_group_retention,uncertainty_mean,random,-0.7602573518112907,-0.8248683696392999,-0.6970078077436532,prediction_group_within_fold,2000,2000,0
-primary,whole_group_retention,uncertainty_mean,tanimoto,-0.8143912954269228,-0.8805456543006954,-0.7486049341422797,prediction_group_within_fold,2000,2000,0
-primary,whole_group_retention,uncertainty_mean,mahalanobis,-0.6947827990717215,-0.7619743520331784,-0.6360026099050317,prediction_group_within_fold,2000,2000,0
+liu_extraction,whole_group_retention,uncertainty_mean,random,-0.20165863378508148,-0.2472917716127061,-0.161500791563429,prediction_group_within_fold,2000,2000,0
+liu_extraction,whole_group_retention,uncertainty_mean,tanimoto,-0.16408532780451474,-0.2110438453476342,-0.12936746741627228,prediction_group_within_fold,2000,2000,0
+liu_extraction,whole_group_retention,uncertainty_mean,mahalanobis,-0.20806157677273956,-0.24287136937118034,-0.16320464052884337,prediction_group_within_fold,2000,2000,0
+stability_constants,whole_group_retention,uncertainty_mean,random,-0.7602573518112907,-0.8248683696392999,-0.6970078077436532,prediction_group_within_fold,2000,2000,0
+stability_constants,whole_group_retention,uncertainty_mean,tanimoto,-0.8143912954269228,-0.8805456543006954,-0.7486049341422797,prediction_group_within_fold,2000,2000,0
+stability_constants,whole_group_retention,uncertainty_mean,mahalanobis,-0.6947827990717215,-0.7619743520331784,-0.6360026099050317,prediction_group_within_fold,2000,2000,0

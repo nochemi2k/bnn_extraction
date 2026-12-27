@@ -25,7 +25,7 @@ BOOTSTRAP_REPEATS = 5000
 def read_fold_predictions(dataset: str, required: set[str]) -> pd.DataFrame:
     """Read the canonical fixed predictions shipped with the release."""
     frames = []
-    folder = ROOT / "predictions" / ({"bigsoldb": "bigsoldb_v2_2", "lanthanide": "liu_extraction"}[dataset])
+    folder = ROOT / "predictions" / ({"bigsoldb": "bigsoldb_v2_2", "liu_extraction": "liu_extraction"}[dataset])
     for fold in FOLDS:
         path = folder / f"{fold}.csv.gz"
         frame = pd.read_csv(path)
@@ -42,13 +42,13 @@ def read_fold_predictions(dataset: str, required: set[str]) -> pd.DataFrame:
     return out
 
 
-def load_lanthanide() -> pd.DataFrame:
+def load_liu_extraction() -> pd.DataFrame:
     required = {
         "pair_id", "condition_id", "ligand_id", "metal_pair", "y_true", "y_pred", "sigma_total",
     }
-    out = read_fold_predictions("lanthanide", required)
+    out = read_fold_predictions("liu_extraction", required)
     if out.duplicated(["fold_id", "pair_id"]).any():
-        raise ValueError("Duplicate lanthanide pair_id within fold")
+        raise ValueError("Duplicate liu_extraction pair_id within fold")
     return out
 
 
@@ -359,18 +359,18 @@ def task_level_domain(frame: pd.DataFrame, dataset: str, task_col: str) -> pd.Da
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    lanthanide = load_lanthanide()
+    liu_extraction = load_liu_extraction()
     bigsoldb = load_bigsoldb()
 
-    ln_candidates = aggregate_candidates(lanthanide, "metal_pair", "ligand_id", "pair_id")
+    ln_candidates = aggregate_candidates(liu_extraction, "metal_pair", "ligand_id", "pair_id")
     big_candidates = aggregate_candidates(bigsoldb, "solvent_smiles", "solute_smiles", "record_id")
     acquisition = pd.concat([
         run_acquisition(
-            ln_candidates, "lanthanide", "metal_pair", "ligand_id", "high", 1.0,
+            ln_candidates, "liu_extraction", "metal_pair", "ligand_id", "high", 1.0,
             ("canonical", "reversed"),
         ),
         run_acquisition(
-            ln_candidates, "lanthanide", "metal_pair", "ligand_id", "near_zero", 1.0,
+            ln_candidates, "liu_extraction", "metal_pair", "ligand_id", "near_zero", 1.0,
             ("canonical",),
         ),
         *[
@@ -387,15 +387,15 @@ def main() -> None:
     paired.to_csv(OUT / "margin_vs_predicted_paired_bootstrap.csv", index=False)
     auto_tests.to_csv(OUT / "margin_vs_predicted_auto_tests.csv", index=False)
 
-    primary_path = ROOT / "predictions" / "stability_constants" / "applicability"
-    primary_frames = []
+    stability_constants_path = ROOT / "predictions" / "stability_constants" / "applicability"
+    stability_constants_frames = []
     for fold in FOLDS:
-        frame = pd.read_csv(primary_path / f"{fold}.csv.gz")
-        primary_frames.append(frame)
-    primary = pd.concat(primary_frames, ignore_index=True)
+        frame = pd.read_csv(stability_constants_path / f"{fold}.csv.gz")
+        stability_constants_frames.append(frame)
+    stability_constants = pd.concat(stability_constants_frames, ignore_index=True)
     domain_folds = pd.concat([
-        task_level_domain(primary, "primary", "metal_species_pair"),
-        task_level_domain(lanthanide, "lanthanide", "metal_pair"),
+        task_level_domain(stability_constants, "stability_constants", "metal_species_pair"),
+        task_level_domain(liu_extraction, "liu_extraction", "metal_pair"),
         task_level_domain(bigsoldb, "bigsoldb", "solvent_smiles"),
     ], ignore_index=True)
     domain_folds.to_csv(OUT / "task_domain_fold_metrics.csv", index=False)
@@ -419,14 +419,14 @@ def main() -> None:
         "manuscript_modified": False,
         "acquisition": {
             "candidate_aggregation": "median observed target, mean prediction, mean row variance plus between-condition prediction variance",
-            "lanthanide": {
+            "liu_extraction": {
                 "candidate": "unique ligand within fold and metal pair",
                 "high_threshold": "y_true > 1; canonical and reversed orientations",
                 "near_zero_threshold": "abs(y_true) < 1; canonical orientation only",
             },
             "bigsoldb": {
                 "candidate": "unique solute within fold and solvent; temperatures aggregated",
-                "high_thresholds": "median logS > -2 (primary) and > -1 (stricter sensitivity)",
+                "high_thresholds": "median logS > -2 (stability_constants) and > -1 (stricter sensitivity)",
             },
             "eligibility": "more than one observed event per task",
             "k_grid": list(K_GRID),
@@ -436,15 +436,15 @@ def main() -> None:
             "bootstrap": f"{BOOTSTRAP_REPEATS} stratified task bootstrap replications; tasks resampled within fold and fold means averaged",
         },
         "task_domain": {
-            "tasks": {"primary": "metal_species_pair", "lanthanide": "metal_pair", "bigsoldb": "solvent_smiles"},
+            "tasks": {"stability_constants": "metal_species_pair", "liu_extraction": "metal_pair", "bigsoldb": "solvent_smiles"},
             "minimum_rows_per_task": 3,
             "task_score": "RMSE and mean sigma_total over held-out rows",
             "retention": f"lowest-mean-uncertainty 50 percent of whole tasks; task-equal mean RMSE; {RANDOM_REPEATS} random retentions",
         },
         "counts": {
-            "lanthanide_rows": int(len(lanthanide)),
+            "liu_extraction_rows": int(len(liu_extraction)),
             "bigsoldb_rows": int(len(bigsoldb)),
-            "lanthanide_candidates": int(len(ln_candidates)),
+            "liu_extraction_candidates": int(len(ln_candidates)),
             "bigsoldb_candidates": int(len(big_candidates)),
             "acquisition_task_metrics": int(len(acquisition)),
         },

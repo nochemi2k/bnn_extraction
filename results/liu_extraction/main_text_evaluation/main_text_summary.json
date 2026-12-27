@@ -1,6 +1,6 @@
 {
   "status": "complete",
-  "dataset": "lanthanide log separation factor",
+  "dataset": "liu_extraction log separation factor",
   "n_rows": 6298,
   "full_model": {
     "n_folds": 5,

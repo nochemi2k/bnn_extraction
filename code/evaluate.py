@@ -14,7 +14,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "code"))
 sys.path.insert(0, str(ROOT / "code" / "external_validation"))
-from uq_remake.metrics.fold_metrics import evaluate_one_fold
+from core.metrics.fold_metrics import evaluate_one_fold
 from evaluate import evaluate_all
 from verify import compare_file
 
@@ -82,7 +82,7 @@ def evaluate_stability() -> dict:
 
 
 def evaluate_external(dataset: str) -> dict:
-    internal = {"bigsoldb_v2_2": "bigsoldb", "liu_extraction": "lanthanide"}[dataset]
+    internal = {"bigsoldb_v2_2": "bigsoldb", "liu_extraction": "liu_extraction"}[dataset]
     with tempfile.TemporaryDirectory(prefix=".metric_check_", dir=ROOT) as temporary:
         candidate = Path(temporary) / internal
         evaluate_all(Path(temporary), internal)

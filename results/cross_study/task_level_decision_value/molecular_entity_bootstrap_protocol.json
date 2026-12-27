@@ -4,8 +4,8 @@
   "bootstrap_replicates": 2000,
   "seed": 20261123,
   "cluster_unit": {
-    "primary": "ligand",
-    "lanthanide": "ligand",
+    "stability_constants": "ligand",
+    "liu_extraction": "ligand",
     "bigsoldb": "solute"
   },
   "procedure": "Resample molecular entities independently within each outer fold; carry all associated rows; recompute group eligibility (at least three resampled rows), group scores, rankings, and retained halves; retain complete groups; average equally over retained groups and then over five folds.",

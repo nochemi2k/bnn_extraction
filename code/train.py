@@ -17,10 +17,10 @@ def main() -> None:
     args, extra = parser.parse_known_args()
     ensure_dataset(args.dataset)
     if args.dataset == "stability_constants":
-        target = ROOT / "code" / "uq_remake" / "training" / "run_active_grid.py"
+        target = ROOT / "code" / "core" / "training" / "run_active_grid.py"
         sys.argv = [str(target), "--dataset", "DS2", "--families", "HETERO_MLPENS5", *extra]
     else:
-        name = "bigsoldb.py" if args.dataset == "bigsoldb_v2_2" else "lanthanide.py"
+        name = "bigsoldb.py" if args.dataset == "bigsoldb_v2_2" else "liu_extraction.py"
         target = ROOT / "code" / "external_validation" / name
         sys.argv = [str(target), "train", *(["--retrain"] if args.retrain else []), *extra]
     runpy.run_path(str(target), run_name="__main__")

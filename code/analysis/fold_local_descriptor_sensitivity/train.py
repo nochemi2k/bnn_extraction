@@ -40,9 +40,9 @@ def validate_preprocessor(rebuilt: dict, packaged: dict, fold: str) -> None:
 
 def train_fold(outer: int, *, ds2: pd.DataFrame, splits: dict, output: Path,
                checkpoints: Path, device: str) -> list[dict]:
-    import uq_remake.models.uq_tabular as tabular
-    import uq_remake.training.protocol as protocol
-    from uq_remake.data.rdkit_features import fit_fold_preprocessor, transform_with_preprocessor
+    import core.models.uq_tabular as tabular
+    import core.training.protocol as protocol
+    from core.data.rdkit_features import fit_fold_preprocessor, transform_with_preprocessor
 
     fold = FOLDS[outer]
     schema = load_schema(fold)

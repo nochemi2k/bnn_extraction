@@ -183,8 +183,8 @@ def main() -> None:
     (OUT / "protocol.json").write_text(json.dumps(spec, indent=2), encoding="utf-8")
     selected = summary[
         ((summary["endpoint"] == "absolute_rmse") &
-         (((summary["dataset"] == "primary") & (summary["tolerance"] == 1.5)) |
-          ((summary["dataset"] != "primary") & (summary["tolerance"] == 0.5)))) |
+         (((summary["dataset"] == "stability_constants") & (summary["tolerance"] == 1.5)) |
+          ((summary["dataset"] != "stability_constants") & (summary["tolerance"] == 0.5)))) |
         (summary["endpoint"] == "multiplicative_error_median")
     ]
     print(selected.to_string(index=False))

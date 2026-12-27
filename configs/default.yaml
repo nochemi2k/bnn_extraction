@@ -5,4 +5,4 @@ shared_dmpnn: configs/shared_dmpnn.json
 registry: configs/experiments/active_registry.yaml
 checkpoints: checkpoints/retraining
 predictions: results/retraining/stability_constants/predictions
-seed_protocol: code/uq_remake/training/protocol.py
+seed_protocol: code/core/training/protocol.py

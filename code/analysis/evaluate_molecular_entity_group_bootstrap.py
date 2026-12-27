@@ -24,34 +24,34 @@ SEED = 20261123
 
 
 def load_frames() -> dict[str, pd.DataFrame]:
-    primary_dir = (
+    stability_constants_dir = (
         ROOT / "predictions" / "stability_constants" / "applicability"
     )
-    primary = []
+    stability_constants = []
     for fold in FOLDS:
-        frame = pd.read_csv(primary_dir / f"{fold}.csv.gz")
+        frame = pd.read_csv(stability_constants_dir / f"{fold}.csv.gz")
         frame["fold_id"] = fold
-        primary.append(frame)
-    primary = pd.concat(primary, ignore_index=True).rename(
+        stability_constants.append(frame)
+    stability_constants = pd.concat(stability_constants, ignore_index=True).rename(
         columns={"metal_species_pair": "task_value", "ligand_smiles": "entity"}
     )
-    primary["dataset"] = "primary"
+    stability_constants["dataset"] = "stability_constants"
 
     external = {}
-    for dataset, entity in (("lanthanide", "ligand_id"), ("bigsoldb", "solute_smiles")):
+    for dataset, entity in (("liu_extraction", "ligand_id"), ("bigsoldb", "solute_smiles")):
         frames = []
         for fold in FOLDS:
-            public = {"lanthanide": "liu_extraction", "bigsoldb": "bigsoldb_v2_2"}[dataset]
+            public = {"liu_extraction": "liu_extraction", "bigsoldb": "bigsoldb_v2_2"}[dataset]
             frame = pd.read_csv(ROOT / "predictions" / public / f"{fold}.csv.gz")
             frame["fold_id"] = fold
             frames.append(frame)
         frame = pd.concat(frames, ignore_index=True).rename(
-            columns={"metal_pair" if dataset == "lanthanide" else "solvent_smiles": "task_value",
+            columns={"metal_pair" if dataset == "liu_extraction" else "solvent_smiles": "task_value",
                      entity: "entity"}
         )
         frame["dataset"] = dataset
         external[dataset] = frame
-    return {"primary": primary, **external}
+    return {"stability_constants": stability_constants, **external}
 
 
 def eligible_rows(frame: pd.DataFrame, tasks: pd.DataFrame) -> pd.DataFrame:
@@ -284,7 +284,7 @@ def main() -> None:
         "source": "saved held-out predictions only; no retraining or feature recomputation",
         "bootstrap_replicates": N_BOOTSTRAP,
         "seed": SEED,
-        "cluster_unit": {"primary": "ligand", "lanthanide": "ligand", "bigsoldb": "solute"},
+        "cluster_unit": {"stability_constants": "ligand", "liu_extraction": "ligand", "bigsoldb": "solute"},
         "procedure": (
             "Resample molecular entities independently within each outer fold; carry all associated rows; "
             "recompute group eligibility (at least three resampled rows), group scores, rankings, and retained "

@@ -10,14 +10,14 @@ import pandas as pd
 
 PACKAGE_ROOT = Path(__file__).resolve().parent
 REPOSITORY_ROOT = PACKAGE_ROOT.parents[1]
-DATASET_DIRECTORIES = {"bigsoldb": "bigsoldb_v2_2", "lanthanide": "liu_extraction"}
+DATASET_DIRECTORIES = {"bigsoldb": "bigsoldb_v2_2", "liu_extraction": "liu_extraction"}
 FOLDS = [f"fold{i}" for i in range(5)]
 RETENTIONS = (0.25, 0.50, 0.75)
 RANDOM_REPEATS = 20
 RANDOM_SEED_BASE = 20261117
 BOOTSTRAP_REPLICATES = 2000
 BIGSOLDB_BOOTSTRAP_SEED = 20261118
-LANTHANIDE_MOP_BOOTSTRAP_SEED = 20261119
+LIU_EXTRACTION_MOP_BOOTSTRAP_SEED = 20261119
 Z90 = 1.6448536269514722
 
 
@@ -56,7 +56,7 @@ def results_root(dataset: str) -> Path:
 
 def load_fixed_predictions(dataset: str) -> list[pd.DataFrame]:
     """Load the five enriched ensemble tables shipped with this package."""
-    if dataset not in {"bigsoldb", "lanthanide"}:
+    if dataset not in {"bigsoldb", "liu_extraction"}:
         raise ValueError(f"Unknown dataset: {dataset}")
     frames = []
     for fold in FOLDS:

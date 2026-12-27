@@ -38,8 +38,8 @@ def array_dir(dataset, outer):
 
 def load_members(dataset, outer, input_dimension, device):
     import torch
-    from uq_remake.models.uq_tabular import HeteroMLP
-    import uq_remake.models.uq_tabular as tabular
+    from core.models.uq_tabular import HeteroMLP
+    import core.models.uq_tabular as tabular
     from weight_io import load_weight_checkpoint
     checkpoint_root = ROOT / "checkpoints" / dataset / f"fold{outer}"
     members = []
@@ -61,7 +61,7 @@ def load_members(dataset, outer, input_dimension, device):
 
 
 def ensemble_predict(members, features, device):
-    from uq_remake.models.uq_tabular import aggregate_members, predict_hetero_mc
+    from core.models.uq_tabular import aggregate_members, predict_hetero_mc
     outputs = [predict_hetero_mc(model, features, n_mc=passes, device=device, seed=seed + 11)
                for model, seed, passes in members]
     return aggregate_members(outputs)

@@ -5,10 +5,10 @@ import numpy as np
 import pandas as pd
 
 from common import load_schema
-from uq_remake.data import descriptor_audit as da
-from uq_remake.data.feature_schema import DS1_CONTINUOUS_COLS, METAL_PROP_COLS
-from uq_remake.data.metal_props import metal_props_matrix
-from uq_remake.data.rdkit_features import fit_fold_preprocessor
+from core.data import descriptor_audit as da
+from core.data.feature_schema import DS1_CONTINUOUS_COLS, METAL_PROP_COLS
+from core.data.metal_props import metal_props_matrix
+from core.data.rdkit_features import fit_fold_preprocessor
 
 
 def select_descriptors(train_ligands: pd.Series) -> dict:

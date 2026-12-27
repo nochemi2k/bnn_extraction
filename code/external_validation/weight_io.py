@@ -10,8 +10,8 @@ from common import REPOSITORY_ROOT
 
 sys.path.insert(0, str(REPOSITORY_ROOT / "code"))
 
-from uq_remake.models.uq_tabular import HeteroMLP  # noqa: E402
-import uq_remake.models.uq_tabular as uq_mod  # noqa: E402
+from core.models.uq_tabular import HeteroMLP  # noqa: E402
+import core.models.uq_tabular as uq_mod  # noqa: E402
 
 FORMAT_VERSION = 1
 
