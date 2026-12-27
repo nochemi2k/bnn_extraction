@@ -30,7 +30,6 @@ The external case-study directories also contain uncertainty retention, conditio
 
 - `stability_constants/source_data_audit/`: source-data audits, replicate summaries, research-table composition, and feature decisions.
 - `stability_constants/candidate_model_audit/`: candidate inventory, eligibility, uncertainty schemas, and selected-model comparisons.
-- `stability_constants/candidate_grid/`: candidate-grid execution records and downstream retention or acquisition analyses.
 
 These are provenance and model-selection records, not additional primary result sets.
 

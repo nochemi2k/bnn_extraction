@@ -32,7 +32,6 @@ FORBIDDEN_MODEL_TOKENS = (
 )
 ACTIVE_OUTPUT_DIRS = (
     PROJECT_ROOT / "results" / "stability_constants" / "cv_metrics",
-    PROJECT_ROOT / "results" / "stability_constants" / "candidate_grid",
 )
 FORBIDDEN_RESULT_DIRS = (
     PROJECT_ROOT / "results" / "oof",
